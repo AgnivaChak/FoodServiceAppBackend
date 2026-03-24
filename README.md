@@ -39,6 +39,6 @@ src/main/resources
 
 **Arju Mukhopadhyay**
 **Aniket Bhowal**
-**Arya     Jana**
+**Arya Jana**
 **Agniva Chakraborty**
 **Sougata Datta**
