@@ -1,0 +1,51 @@
+package com.food.foodservice.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.food.foodservice.entity.DeliveryDriver;
+import com.food.foodservice.repository.DeliveryDriverRepository;
+
+@Service
+public class DeliveryDriverService {
+
+    @Autowired
+    private DeliveryDriverRepository repository;
+
+    public List<DeliveryDriver> getAllDrivers() {
+        return repository.findAll();
+    }
+
+    public DeliveryDriver getDriverById(int id) {
+        return repository.findById(id).orElse(null);
+    }
+
+    public DeliveryDriver addDriver(DeliveryDriver driver) {
+        return repository.save(driver);
+    }
+
+    public DeliveryDriver updateDriver(int id, DeliveryDriver updatedDriver) {
+        return repository.findById(id).map(driver -> {
+            driver.setDriverName(updatedDriver.getDriverName());
+            driver.setDriverPhone(updatedDriver.getDriverPhone());
+            driver.setDriverVehicle(updatedDriver.getDriverVehicle());
+            return repository.save(driver);
+        }).orElse(null);
+    }
+
+    public void deleteDriver(int id) {
+        repository.deleteById(id);
+    }
+
+    public DeliveryDriver updateLocation(int id, Double lat, Double lon) {
+        
+        throw new UnsupportedOperationException("Unimplemented method 'updateLocation'");
+    }
+
+    public DeliveryDriver updateAssignedOrders(int id, List<Integer> orderIds) {
+        
+        throw new UnsupportedOperationException("Unimplemented method 'updateAssignedOrders'");
+    }
+}
