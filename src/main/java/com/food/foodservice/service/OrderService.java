@@ -1,0 +1,65 @@
+package com.food.foodservice.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.food.foodservice.entity.Order;
+import com.food.foodservice.repository.OrderRepository;
+
+@Service
+public class OrderService {
+
+    @Autowired
+    private OrderRepository repository;
+
+    public List<Order> getAllOrders() {
+        return repository.findAll();
+    }
+
+    public Order getOrderById(int id) {
+        return repository.findById(id).orElse(null);
+    }
+
+    public Order addOrder(Order order) {
+        return repository.save(order);
+    }
+
+    public Order updateOrder(int id, Order updatedOrder) {
+        return repository.findById(id).map(order -> {
+            order.setOrderDate(updatedOrder.getOrderDate());
+            order.setOrderStatus(updatedOrder.getOrderStatus());
+            order.setCustomer(updatedOrder.getCustomer());
+            order.setRestaurant(updatedOrder.getRestaurant());
+            order.setDeliveryDriver(updatedOrder.getDeliveryDriver());
+            return repository.save(order);
+        }).orElse(null);
+    }
+
+    public Order assignDriver(int orderId, com.food.foodservice.entity.DeliveryDriver driver) {
+        return repository.findById(orderId).map(order -> {
+            order.setDeliveryDriver(driver);
+            return repository.save(order);
+        }).orElse(null);
+    }
+
+    public Order updateStatus(int orderId, String status) {
+        return repository.findById(orderId).map(order -> {
+            order.setOrderStatus(status);
+            return repository.save(order);
+        }).orElse(null);
+    }
+
+    public void deleteOrder(int id) {
+        repository.deleteById(id);
+    }
+
+    public List<Order> getOrdersByCustomerId(int customerId) {
+        return repository.findByCustomer_CustomerId(customerId);
+    }
+
+    public List<Order> getOrdersByDriverId(int driverId) {
+        return repository.findByDeliveryDriver_DriverId(driverId);
+    }
+}
