@@ -1,0 +1,42 @@
+package com.food.foodservice.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.food.foodservice.entity.MenuItem;
+import com.food.foodservice.repository.MenuItemRepository;
+
+@Service
+public class MenuItemService {
+
+    @Autowired
+    private MenuItemRepository menuItemRepository;
+
+    public List<MenuItem> getAllMenuItems() {
+        return menuItemRepository.findAll();
+    }
+
+    public MenuItem getMenuItemById(int id) {
+        return menuItemRepository.findById(id).orElse(null);
+    }
+
+    public MenuItem addMenuItem(MenuItem item) {
+        return menuItemRepository.save(item);
+    }
+
+    public MenuItem updateMenuItem(int id, MenuItem updatedItem) {
+        return menuItemRepository.findById(id).map(item -> {
+            item.setItemName(updatedItem.getItemName());
+            item.setItemDescription(updatedItem.getItemDescription());
+            item.setItemPrice(updatedItem.getItemPrice());
+            item.setRestaurantId(updatedItem.getRestaurantId());
+            return menuItemRepository.save(item);
+        }).orElse(null);
+    }
+
+    public void deleteMenuItem(int id) {
+        menuItemRepository.deleteById(id);
+    }
+}
