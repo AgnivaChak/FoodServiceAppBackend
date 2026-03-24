@@ -1,0 +1,12 @@
+package com.food.foodservice.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.food.foodservice.entity.MenuItem;
+
+import java.util.List;
+
+public interface MenuItemRepository extends JpaRepository<MenuItem, Integer> {
+
+    List<MenuItem> findByRestaurantId(int restaurantId);
+
+}
