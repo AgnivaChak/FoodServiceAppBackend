@@ -1,5 +1,11 @@
 package com.food.foodservice.repository;
 
-public interface DeliveryAddressRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.food.foodservice.entity.DeliveryAddress;
+import java.util.List;
+
+public interface DeliveryAddressRepository extends JpaRepository<DeliveryAddress, Integer> {
+
+	List<DeliveryAddress> findByCustomer_CustomerId(int customerId);
 
 }
