@@ -3,7 +3,7 @@
 ## 📌 Project Overview
 
 This is a full-stack Food Delivery Service application built using **Spring Boot**, **Thymeleaf**, and **MySQL**.
-The project demonstrates REST API development, frontend integration, and team collaboration using Git.
+The project demonstrates REST API development, frontend integration, and team collaboration using Git and Github.
 
 ---
 
