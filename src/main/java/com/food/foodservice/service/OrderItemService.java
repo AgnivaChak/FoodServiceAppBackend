@@ -1,0 +1,32 @@
+package com.food.foodservice.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.food.foodservice.entity.OrderItem;
+import com.food.foodservice.repository.OrderItemRepository;
+
+@Service
+public class OrderItemService {
+
+    @Autowired
+    private OrderItemRepository repository;
+
+    public List<OrderItem> getAll() {
+        return repository.findAll();
+    }
+
+    public OrderItem getById(int id) {
+        return repository.findById(id).orElse(null);
+    }
+
+    public OrderItem save(OrderItem item) {
+        return repository.save(item);
+    }
+
+    public void delete(int id) {
+        repository.deleteById(id);
+    }
+}
