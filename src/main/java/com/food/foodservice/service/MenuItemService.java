@@ -21,6 +21,10 @@ public class MenuItemService {
     public MenuItem getMenuItemById(int id) {
         return menuItemRepository.findById(id).orElse(null);
     }
+    
+    public List<MenuItem> getMenuItemsByRestaurantId(int restaurantId) {
+        return menuItemRepository.findByRestaurantId(restaurantId);
+    }
 
     public MenuItem addMenuItem(MenuItem item) {
         return menuItemRepository.save(item);
