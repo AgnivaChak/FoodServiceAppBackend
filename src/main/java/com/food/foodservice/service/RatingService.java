@@ -34,7 +34,6 @@ public class RatingService {
     }
 
     public Rating getByOrderId(int orderId) {
-        // You'll need to add this method to RatingRepository
         return repo.findByOrderId(orderId).orElse(null);
     }
 }
