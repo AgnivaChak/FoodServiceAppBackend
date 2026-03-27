@@ -19,21 +19,44 @@ public class OrdersCouponsService {
         return repo.findAll();
     }
 
-    public OrdersCoupons save(OrdersCoupons obj) {
+    public List<OrdersCoupons> getByOrderId(int orderId) {
+        return repo.findByOrder_OrderId(orderId);
+    }
 
+    public List<OrdersCoupons> getByCouponId(int couponId) {
+        return repo.findByCoupon_CouponId(couponId);
+    }
+
+    public OrdersCoupons save(OrdersCoupons obj) {
         OrdersCouponsId id = new OrdersCouponsId();
         id.setOrderId(obj.getOrder().getOrderId());
         id.setCouponId(obj.getCoupon().getCouponId());
-
         obj.setId(id);
-
         return repo.save(obj);
     }
+
+    public OrdersCoupons getById(int orderId, int couponId) {
+        OrdersCouponsId id = new OrdersCouponsId();
+        id.setOrderId(orderId);
+        id.setCouponId(couponId);
+        return repo.findById(id).orElse(null);
+    }
+
+    public OrdersCoupons update(int oldOrderId, int oldCouponId, int newOrderId, int newCouponId) {
+        
+        OrdersCouponsId oldId = new OrdersCouponsId();
+        oldId.setOrderId(oldOrderId);
+        oldId.setCouponId(oldCouponId);
+        repo.deleteById(oldId);
+        
+        
+        return null;
+    }
+
     public void delete(int orderId, int couponId) {
         OrdersCouponsId id = new OrdersCouponsId();
         id.setOrderId(orderId);
         id.setCouponId(couponId);
-
         repo.deleteById(id);
     }
 }

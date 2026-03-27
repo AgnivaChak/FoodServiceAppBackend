@@ -18,6 +18,7 @@ import com.food.foodservice.entity.DeliveryAddress;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 @Service
 public class RestaurantService {
 
@@ -35,22 +36,52 @@ public class RestaurantService {
 
     @Autowired
     private DeliveryAddressRepository deliveryAddressRepository;
-    // GET ALL
+    
     public List<Restaurant> getAllRestaurants() {
         return restaurantRepository.findAll();
     }
 
-    // GET BY ID
+
     public Restaurant getRestaurantById(int id) {
         return restaurantRepository.findById(id).orElse(null);
     }
 
-    // CREATE
+    
+    public List<Restaurant> getRestaurantsByName(String restaurantName) {
+        return restaurantRepository.findByRestaurantName(restaurantName);
+    }
+
+    
+    public List<Restaurant> getRestaurantsByPhone(String restaurantPhone) {
+        List<Restaurant> restaurants = restaurantRepository.findByRestaurantPhone(restaurantPhone);
+        if (restaurants == null || restaurants.isEmpty()) {
+            restaurants = restaurantRepository.findByRestaurantPhoneContaining(restaurantPhone);
+        }
+
+        if (restaurants == null || restaurants.isEmpty()) {
+            String norm = restaurantPhone == null ? "" : restaurantPhone.replaceAll("\\D", "");
+            if (!norm.isEmpty()) {
+                List<Restaurant> all = restaurantRepository.findAll();
+                restaurants = all.stream()
+                        .filter(r -> {
+                            String p = r.getRestaurantPhone();
+                            if (p == null) return false;
+                            String pn = p.replaceAll("\\D", "");
+                            return pn.contains(norm);
+                        })
+                        .collect(Collectors.toList());
+            }
+        }
+
+        return restaurants == null ? List.of() : restaurants;
+    }
+
+    
     public Restaurant addRestaurant(Restaurant restaurant) {
         return restaurantRepository.save(restaurant);
     }
 
-    // UPDATE
+    
     public Restaurant updateRestaurant(int id, Restaurant updatedRestaurant) {
         return restaurantRepository.findById(id).map(restaurant -> {
             restaurant.setRestaurantName(updatedRestaurant.getRestaurantName());
@@ -60,21 +91,21 @@ public class RestaurantService {
         }).orElse(null);
     }
 
-    // DELETE
+    
     public void deleteRestaurant(int id) {
         restaurantRepository.deleteById(id);
     }
-    // MENU
+    
     public List<MenuItem> getMenuByRestaurant(int restaurantId) {
         return menuItemRepository.findByRestaurantId(restaurantId);
     }
     
-    // RATINGS
+    
     public List<Rating> getReviewsByRestaurant(int restaurantId) {
         return ratingRepository.findByRestaurant_RestaurantId(restaurantId);
     }
 
-    // DELIVERY AREAS: return full DeliveryAddress objects for customers who have orders with this restaurant
+    
     public List<DeliveryAddress> getDeliveryAreasByRestaurant(int restaurantId) {
         List<Order> orders = orderRepository.findByRestaurant_RestaurantId(restaurantId);
         Set<Integer> customerIds = new HashSet<>();
