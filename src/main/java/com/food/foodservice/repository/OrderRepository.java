@@ -10,4 +10,6 @@ public interface OrderRepository extends JpaRepository<Order, Integer> {
 	List<Order> findByDeliveryDriver_DriverId(int driverId);
 
 	List<Order> findByCustomer_CustomerId(int customerId);
+
+	List<Order> findByOrderStatus(String orderStatus);
 }

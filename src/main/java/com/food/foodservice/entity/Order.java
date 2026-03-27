@@ -3,9 +3,7 @@ package com.food.foodservice.entity;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-
 import java.time.LocalDateTime;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
@@ -15,6 +13,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 public class Order {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "order_id")
     private int orderId;
 
@@ -41,7 +40,7 @@ public class Order {
 
     @PrePersist
     protected void onCreate() {
-        if (this.orderDate == null) this.orderDate = java.time.LocalDateTime.now();
+        if (this.orderDate == null) this.orderDate = LocalDateTime.now();
         if (this.orderStatus == null) this.orderStatus = "CREATED";
     }
 }

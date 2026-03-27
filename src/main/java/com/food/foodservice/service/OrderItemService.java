@@ -22,8 +22,25 @@ public class OrderItemService {
         return repository.findById(id).orElse(null);
     }
 
+    public List<OrderItem> getByOrderId(int orderId) {
+        return repository.findByOrder_OrderId(orderId);
+    }
+
+    public List<OrderItem> getByItemId(int itemId) {
+        return repository.findByMenuItem_ItemId(itemId);
+    }
+
     public OrderItem save(OrderItem item) {
         return repository.save(item);
+    }
+
+    public OrderItem updateOrderItem(int id, OrderItem updatedItem) {
+        return repository.findById(id).map(item -> {
+            item.setOrder(updatedItem.getOrder());
+            item.setMenuItem(updatedItem.getMenuItem());
+            item.setQuantity(updatedItem.getQuantity());
+            return repository.save(item);
+        }).orElse(null);
     }
 
     public void delete(int id) {
