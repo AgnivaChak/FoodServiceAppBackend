@@ -1,6 +1,7 @@
 package com.food.foodservice.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,35 @@ public class CustomerService {
 
     public Customer getCustomerById(int id) {
         return customerRepository.findById(id).orElse(null);
+    }
+
+    public List<Customer> getCustomersByName(String customerName) {
+        return customerRepository.findByCustomerName(customerName);
+    }
+
+
+    public List<Customer> getCustomersByPhone(String customerPhone) {
+        List<Customer> customers = customerRepository.findByCustomerPhone(customerPhone);
+        if (customers == null || customers.isEmpty()) {
+            customers = customerRepository.findByCustomerPhoneContaining(customerPhone);
+        }
+
+        if (customers == null || customers.isEmpty()) {
+            String norm = customerPhone == null ? "" : customerPhone.replaceAll("\\D", "");
+            if (!norm.isEmpty()) {
+                List<Customer> all = customerRepository.findAll();
+                customers = all.stream()
+                        .filter(c -> {
+                            String p = c.getCustomerPhone();
+                            if (p == null) return false;
+                            String pn = p.replaceAll("\\D", "");
+                            return pn.contains(norm);
+                        })
+                        .collect(Collectors.toList());
+            }
+        }
+
+        return customers == null ? List.of() : customers;
     }
 
     public Customer addCustomer(Customer customer) {

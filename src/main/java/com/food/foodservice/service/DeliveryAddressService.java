@@ -18,12 +18,20 @@ public class DeliveryAddressService {
         return repo.findAll();
     }
 
+    public DeliveryAddress getById(int id) {
+        return repo.findById(id).orElse(null);
+    }
+
     public List<DeliveryAddress> getByCustomerId(int customerId) {
         return repo.findByCustomer_CustomerId(customerId);
     }
 
-    public DeliveryAddress getById(int id) {
-        return repo.findById(id).orElse(null);
+    public List<DeliveryAddress> getByCity(String city) {
+        return repo.findByCity(city);
+    }
+
+    public List<DeliveryAddress> getByState(String state) {
+        return repo.findByState(state);
     }
 
     public DeliveryAddress save(DeliveryAddress address) {

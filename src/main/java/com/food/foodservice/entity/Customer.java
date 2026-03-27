@@ -11,6 +11,7 @@ import lombok.Setter;
 public class Customer {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int customerId;
 
     private String customerName;
