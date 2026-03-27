@@ -12,6 +12,7 @@ import lombok.Setter;
 public class MenuItem {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int itemId;
 
     private String itemName;
