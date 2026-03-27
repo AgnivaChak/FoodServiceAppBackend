@@ -22,6 +22,22 @@ public class OrderService {
         return repository.findById(id).orElse(null);
     }
 
+    public List<Order> getOrdersByCustomerId(int customerId) {
+        return repository.findByCustomer_CustomerId(customerId);
+    }
+
+    public List<Order> getOrdersByRestaurantId(int restaurantId) {
+        return repository.findByRestaurant_RestaurantId(restaurantId);
+    }
+
+    public List<Order> getOrdersByDriverId(int driverId) {
+        return repository.findByDeliveryDriver_DriverId(driverId);
+    }
+
+    public List<Order> getOrdersByStatus(String orderStatus) {
+        return repository.findByOrderStatus(orderStatus);
+    }
+
     public Order addOrder(Order order) {
         return repository.save(order);
     }
@@ -53,13 +69,5 @@ public class OrderService {
 
     public void deleteOrder(int id) {
         repository.deleteById(id);
-    }
-
-    public List<Order> getOrdersByCustomerId(int customerId) {
-        return repository.findByCustomer_CustomerId(customerId);
-    }
-
-    public List<Order> getOrdersByDriverId(int driverId) {
-        return repository.findByDeliveryDriver_DriverId(driverId);
     }
 }
