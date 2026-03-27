@@ -2,6 +2,7 @@ package com.food.foodservice.entity;
 
 import java.io.Serializable;
 import java.util.Objects;
+
 import jakarta.persistence.Embeddable;
 import lombok.Getter;
 import lombok.Setter;
