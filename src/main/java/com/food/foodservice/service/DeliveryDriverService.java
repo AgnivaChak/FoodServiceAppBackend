@@ -1,6 +1,7 @@
 package com.food.foodservice.service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,38 @@ public class DeliveryDriverService {
         return repository.findById(id).orElse(null);
     }
 
+    public List<DeliveryDriver> getDriversByName(String driverName) {
+        return repository.findByDriverName(driverName);
+    }
+
+    public List<DeliveryDriver> getDriversByPhone(String driverPhone) {
+        List<DeliveryDriver> drivers = repository.findByDriverPhone(driverPhone);
+        if (drivers == null || drivers.isEmpty()) {
+            drivers = repository.findByDriverPhoneContaining(driverPhone);
+        }
+
+        if (drivers == null || drivers.isEmpty()) {
+            String norm = driverPhone == null ? "" : driverPhone.replaceAll("\\D", "");
+            if (!norm.isEmpty()) {
+                List<DeliveryDriver> all = repository.findAll();
+                drivers = all.stream()
+                        .filter(d -> {
+                            String p = d.getDriverPhone();
+                            if (p == null) return false;
+                            String pn = p.replaceAll("\\D", "");
+                            return pn.contains(norm);
+                        })
+                        .collect(Collectors.toList());
+            }
+        }
+
+        return drivers == null ? List.of() : drivers;
+    }
+
+    public List<DeliveryDriver> getDriversByVehicle(String driverVehicle) {
+        return repository.findByDriverVehicle(driverVehicle);
+    }
+
     public DeliveryDriver addDriver(DeliveryDriver driver) {
         return repository.save(driver);
     }
@@ -40,12 +73,12 @@ public class DeliveryDriverService {
     }
 
     public DeliveryDriver updateLocation(int id, Double lat, Double lon) {
-        
+   
         throw new UnsupportedOperationException("Unimplemented method 'updateLocation'");
     }
 
     public DeliveryDriver updateAssignedOrders(int id, List<Integer> orderIds) {
-        
+      
         throw new UnsupportedOperationException("Unimplemented method 'updateAssignedOrders'");
     }
 }

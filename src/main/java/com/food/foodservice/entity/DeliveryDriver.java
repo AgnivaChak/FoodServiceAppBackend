@@ -1,5 +1,7 @@
 package com.food.foodservice.entity;
 
+
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 public class DeliveryDriver {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "driver_id")
     private int driverId;
 
