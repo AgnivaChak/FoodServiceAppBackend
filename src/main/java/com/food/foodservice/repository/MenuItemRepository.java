@@ -8,5 +8,6 @@ import java.util.List;
 public interface MenuItemRepository extends JpaRepository<MenuItem, Integer> {
 
     List<MenuItem> findByRestaurantId(int restaurantId);
-
+    List<MenuItem> findByItemName(String itemName);
+    List<MenuItem> findByItemPriceBetween(double minPrice, double maxPrice);
 }

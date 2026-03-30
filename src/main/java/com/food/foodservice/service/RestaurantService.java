@@ -46,6 +46,9 @@ public class RestaurantService {
         return restaurantRepository.findById(id).orElse(null);
     }
 
+    public List<Restaurant> getRestaurantsByName(String restaurantName) {
+        return restaurantRepository.findByRestaurantName(restaurantName);
+    }
     
     public Restaurant addRestaurant(Restaurant restaurant) {
         return restaurantRepository.save(restaurant);
