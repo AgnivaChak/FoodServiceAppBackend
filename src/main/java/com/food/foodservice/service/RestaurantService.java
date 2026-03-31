@@ -41,41 +41,14 @@ public class RestaurantService {
         return restaurantRepository.findAll();
     }
 
-
+    
     public Restaurant getRestaurantById(int id) {
         return restaurantRepository.findById(id).orElse(null);
     }
 
-    
     public List<Restaurant> getRestaurantsByName(String restaurantName) {
         return restaurantRepository.findByRestaurantName(restaurantName);
     }
-
-    
-    public List<Restaurant> getRestaurantsByPhone(String restaurantPhone) {
-        List<Restaurant> restaurants = restaurantRepository.findByRestaurantPhone(restaurantPhone);
-        if (restaurants == null || restaurants.isEmpty()) {
-            restaurants = restaurantRepository.findByRestaurantPhoneContaining(restaurantPhone);
-        }
-
-        if (restaurants == null || restaurants.isEmpty()) {
-            String norm = restaurantPhone == null ? "" : restaurantPhone.replaceAll("\\D", "");
-            if (!norm.isEmpty()) {
-                List<Restaurant> all = restaurantRepository.findAll();
-                restaurants = all.stream()
-                        .filter(r -> {
-                            String p = r.getRestaurantPhone();
-                            if (p == null) return false;
-                            String pn = p.replaceAll("\\D", "");
-                            return pn.contains(norm);
-                        })
-                        .collect(Collectors.toList());
-            }
-        }
-
-        return restaurants == null ? List.of() : restaurants;
-    }
-
     
     public Restaurant addRestaurant(Restaurant restaurant) {
         return restaurantRepository.save(restaurant);
@@ -105,7 +78,7 @@ public class RestaurantService {
         return ratingRepository.findByRestaurant_RestaurantId(restaurantId);
     }
 
-    
+   
     public List<DeliveryAddress> getDeliveryAreasByRestaurant(int restaurantId) {
         List<Order> orders = orderRepository.findByRestaurant_RestaurantId(restaurantId);
         Set<Integer> customerIds = new HashSet<>();

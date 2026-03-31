@@ -22,6 +22,19 @@ public class MenuItemService {
         return menuItemRepository.findById(id).orElse(null);
     }
 
+    public List<MenuItem> getMenuItemsByName(String itemName) {
+        return menuItemRepository.findByItemName(itemName);
+    }
+
+    public List<MenuItem> getMenuItemsByPriceRange(double minPrice, double maxPrice) {
+        return menuItemRepository.findByItemPriceBetween(minPrice, maxPrice);
+    }
+
+    
+    public List<MenuItem> getMenuItemsByRestaurantId(int restaurantId) {
+        return menuItemRepository.findByRestaurantId(restaurantId);
+    }
+
     public MenuItem addMenuItem(MenuItem item) {
         return menuItemRepository.save(item);
     }

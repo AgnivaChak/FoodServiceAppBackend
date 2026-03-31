@@ -18,14 +18,12 @@ public class Rating {
     private int rating;
     private String review;
 
-   
     @Column(name = "restaurant_id")
     private int restaurantId;
 
     @Column(name = "order_id")
     private int orderId;
 
-    
     @ManyToOne
     @JoinColumn(name = "restaurant_id", insertable = false, updatable = false)
     @JsonIgnore
