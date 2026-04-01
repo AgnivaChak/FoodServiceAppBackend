@@ -1,18 +1,21 @@
 package com.food.foodservice.service;
 
 import java.util.List;
+import java.time.LocalDateTime;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.Order;
 import com.food.foodservice.repository.OrderRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class OrderService {
 
-    @Autowired
-    private OrderRepository repository;
+    
+    private final OrderRepository repository;
 
     public List<Order> getAllOrders() {
         return repository.findAll();
@@ -44,7 +47,11 @@ public class OrderService {
 
     public Order updateOrder(int id, Order updatedOrder) {
         return repository.findById(id).map(order -> {
-            order.setOrderDate(updatedOrder.getOrderDate());
+            if (updatedOrder.getOrderDate() == null) {
+                order.setOrderDate(LocalDateTime.now());
+            } else {
+                order.setOrderDate(updatedOrder.getOrderDate());
+            }
             order.setOrderStatus(updatedOrder.getOrderStatus());
             order.setCustomer(updatedOrder.getCustomer());
             order.setRestaurant(updatedOrder.getRestaurant());
@@ -67,7 +74,7 @@ public class OrderService {
         }).orElse(null);
     }
 
-    public void deleteOrder(int id) {
-        repository.deleteById(id);
-    }
+    // public void deleteOrder(int id) {
+    //     repository.deleteById(id);
+    // }
 }

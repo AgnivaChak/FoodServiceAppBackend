@@ -6,27 +6,33 @@ import com.food.foodservice.entity.MenuItem;
 import com.food.foodservice.service.OrderItemService;
 import com.food.foodservice.service.OrderService;
 import com.food.foodservice.service.MenuItemService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
 @RestController
+@Validated
+@RequiredArgsConstructor
 public class OrderItemController {
 
-    @Autowired
-    private OrderItemService orderItemService;
+    
+    private final OrderItemService orderItemService;
 
-    @Autowired
-    private OrderService orderService;
+   
+    private final OrderService orderService;
 
-    @Autowired
-    private MenuItemService menuItemService;
+    
+    private final MenuItemService menuItemService;
 
     @PostMapping("/orders/{orderId}/items")
-    public ResponseEntity<?> addOrderItem(@PathVariable int orderId, @RequestBody OrderItem orderItem) {
+    public ResponseEntity<?> addOrderItem(@PathVariable @Positive int orderId, @Valid @RequestBody OrderItem orderItem) {
         Order order = orderService.getOrderById(orderId);
         if (order == null) {
             return ResponseEntity
@@ -62,8 +68,8 @@ public class OrderItemController {
     }
 
     @GetMapping("/orders/{orderId}/items")
-    public ResponseEntity<?> getOrderItems(@PathVariable int orderId) {
-        // Check if order exists
+    public ResponseEntity<?> getOrderItems(@PathVariable @Positive int orderId) {
+       
         Order order = orderService.getOrderById(orderId);
         if (order == null) {
             return ResponseEntity
@@ -82,7 +88,7 @@ public class OrderItemController {
 
 
     @GetMapping("/order-items/{id}")
-    public ResponseEntity<?> getOrderItemById(@PathVariable int id) {
+    public ResponseEntity<?> getOrderItemById(@PathVariable @Positive int id) {
         OrderItem orderItem = orderItemService.getById(id);
         if (orderItem == null) {
             return ResponseEntity
@@ -94,8 +100,8 @@ public class OrderItemController {
 
 
     @PutMapping("/order-items/{id}")
-    public ResponseEntity<?> updateOrderItem(@PathVariable int id, @RequestBody OrderItem orderItem) {
-        // Check if order item exists
+    public ResponseEntity<?> updateOrderItem(@PathVariable @Positive int id, @Valid @RequestBody OrderItem orderItem) {
+        
         OrderItem existing = orderItemService.getById(id);
         if (existing == null) {
             return ResponseEntity
@@ -152,7 +158,7 @@ public class OrderItemController {
     
 
     @GetMapping("/order-items/search/by-item")
-    public ResponseEntity<?> getOrderItemsByItem(@RequestParam int itemId) {
+    public ResponseEntity<?> getOrderItemsByItem(@RequestParam @Positive int itemId) {
         List<OrderItem> items = orderItemService.getByItemId(itemId);
         if (items == null || items.isEmpty()) {
             return ResponseEntity
