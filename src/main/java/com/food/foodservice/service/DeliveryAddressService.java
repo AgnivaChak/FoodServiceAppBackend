@@ -2,17 +2,19 @@ package com.food.foodservice.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.DeliveryAddress;
 import com.food.foodservice.repository.DeliveryAddressRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class DeliveryAddressService {
 
-    @Autowired
-    private DeliveryAddressRepository repo;
+    
+    private final DeliveryAddressRepository repo;
 
     public List<DeliveryAddress> getAll() {
         return repo.findAll();
@@ -38,7 +40,7 @@ public class DeliveryAddressService {
         return repo.save(address);
     }
 
-    public void delete(int id) {
-        repo.deleteById(id);
-    }
+    // public void delete(int id) {
+    //     repo.deleteById(id);
+    // }
 }
