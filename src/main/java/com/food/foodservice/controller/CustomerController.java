@@ -7,31 +7,38 @@ import com.food.foodservice.service.CustomerService;
 import com.food.foodservice.util.PhoneUtils;
 import com.food.foodservice.service.OrderService;
 import com.food.foodservice.service.RatingService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
 @RestController
+@Validated
 @RequestMapping("/customers")
+@RequiredArgsConstructor
 public class CustomerController {
 
-    @Autowired
-    private CustomerService customerService;
+    
+    private final CustomerService customerService;
 
-    @Autowired
-    private OrderService orderService;
+    
+    private final OrderService orderService;
 
-    @Autowired
-    private RatingService ratingService;
+    
+    private final RatingService ratingService;
 
     @PostMapping
-    public ResponseEntity<?> createCustomer(@RequestBody Customer customer) {
+    public ResponseEntity<?> createCustomer(@Valid @RequestBody Customer customer) {
         
         if (customer != null) {
-            customer.setCustomerPhone(PhoneUtils.normalizeForStorage(customer.getCustomerPhone()));
+            customer.setCustomerPhone(PhoneUtils.normalizePhone(customer.getCustomerPhone()));
         }
         if (customer == null) {
             return ResponseEntity
@@ -64,7 +71,7 @@ public class CustomerController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getCustomerById(@PathVariable int id) {
+    public ResponseEntity<?> getCustomerById(@PathVariable @Positive int id) {
         Customer customer = customerService.getCustomerById(id);
         if (customer == null) {
             return ResponseEntity
@@ -75,10 +82,10 @@ public class CustomerController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateCustomer(@PathVariable int id, @RequestBody Customer customer) {
+    public ResponseEntity<?> updateCustomer(@PathVariable @Positive int id, @Valid @RequestBody Customer customer) {
      
         if (customer != null) {
-            customer.setCustomerPhone(PhoneUtils.normalizeForStorage(customer.getCustomerPhone()));
+            customer.setCustomerPhone(PhoneUtils.normalizePhone(customer.getCustomerPhone()));
         }
         if (customer == null) {
             return ResponseEntity
@@ -119,7 +126,7 @@ public class CustomerController {
 
 
     @GetMapping("/search/by-name")
-    public ResponseEntity<?> getCustomersByName(@RequestParam String name) {
+    public ResponseEntity<?> getCustomersByName(@RequestParam @NotBlank String name) {
         List<Customer> customers = customerService.getCustomersByName(name);
         if (customers == null || customers.isEmpty()) {
             return ResponseEntity
@@ -133,7 +140,7 @@ public class CustomerController {
 
 
     @GetMapping("/{id}/orders")
-    public ResponseEntity<?> getCustomerOrders(@PathVariable int id) {
+    public ResponseEntity<?> getCustomerOrders(@PathVariable @Positive int id) {
         Customer customer = customerService.getCustomerById(id);
         if (customer == null) {
             return ResponseEntity
@@ -151,7 +158,7 @@ public class CustomerController {
     }
 
     @GetMapping("/{id}/reviews")
-    public ResponseEntity<?> getCustomerReviews(@PathVariable int id) {
+    public ResponseEntity<?> getCustomerReviews(@PathVariable @Positive int id) {
         Customer customer = customerService.getCustomerById(id);
         if (customer == null) {
             return ResponseEntity

@@ -3,17 +3,19 @@ package com.food.foodservice.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.Customer;
 import com.food.foodservice.repository.CustomerRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class CustomerService {
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    
+    private final CustomerRepository customerRepository;
 
     public List<Customer> getAllCustomers() {
         return customerRepository.findAll();
@@ -65,7 +67,7 @@ public class CustomerService {
         }).orElse(null);
     }
 
-    public void deleteCustomer(int id) {
-        customerRepository.deleteById(id);
-    }
+    // public void deleteCustomer(int id) {
+    //     customerRepository.deleteById(id);
+    // }
 }

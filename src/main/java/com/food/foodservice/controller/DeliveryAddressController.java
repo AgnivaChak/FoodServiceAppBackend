@@ -4,26 +4,33 @@ import com.food.foodservice.entity.DeliveryAddress;
 import com.food.foodservice.entity.Customer;
 import com.food.foodservice.service.DeliveryAddressService;
 import com.food.foodservice.service.CustomerService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
 @RestController
+@Validated
+@RequiredArgsConstructor
 public class DeliveryAddressController {
 
-    @Autowired
-    private DeliveryAddressService deliveryAddressService;
+   
+    private final DeliveryAddressService deliveryAddressService;
 
-    @Autowired
-    private CustomerService customerService;
+    
+    private final CustomerService customerService;
 
     
     @PostMapping("/customers/{customerId}/addresses")
-    public ResponseEntity<?> addAddress(@PathVariable int customerId, @RequestBody DeliveryAddress address) {
-        // Check if customer exists
+    public ResponseEntity<?> addAddress(@PathVariable @Positive int customerId, @Valid @RequestBody DeliveryAddress address) {
+        
         Customer customer = customerService.getCustomerById(customerId);
         if (customer == null) {
             return ResponseEntity
@@ -66,8 +73,8 @@ public class DeliveryAddressController {
 
     
     @GetMapping("/customers/{customerId}/addresses")
-    public ResponseEntity<?> getAddressesByCustomer(@PathVariable int customerId) {
-        // Check if customer exists
+    public ResponseEntity<?> getAddressesByCustomer(@PathVariable @Positive int customerId) {
+        
         Customer customer = customerService.getCustomerById(customerId);
         if (customer == null) {
             return ResponseEntity
@@ -86,7 +93,7 @@ public class DeliveryAddressController {
 
     
     @GetMapping("/addresses/{id}")
-    public ResponseEntity<?> getAddressById(@PathVariable int id) {
+    public ResponseEntity<?> getAddressById(@PathVariable @Positive int id) {
         DeliveryAddress address = deliveryAddressService.getById(id);
         if (address == null) {
             return ResponseEntity
@@ -98,7 +105,7 @@ public class DeliveryAddressController {
 
    
     @PutMapping("/addresses/{id}")
-    public ResponseEntity<?> updateAddress(@PathVariable int id, @RequestBody DeliveryAddress address) {
+    public ResponseEntity<?> updateAddress(@PathVariable @Positive int id, @Valid @RequestBody DeliveryAddress address) {
         
         DeliveryAddress existing = deliveryAddressService.getById(id);
         if (existing == null) {
@@ -149,7 +156,7 @@ public class DeliveryAddressController {
     
 
     @GetMapping("/addresses/search/by-city")
-    public ResponseEntity<?> getAddressesByCity(@RequestParam String city) {
+    public ResponseEntity<?> getAddressesByCity(@RequestParam @NotBlank String city) {
         List<DeliveryAddress> addresses = deliveryAddressService.getByCity(city);
         if (addresses == null || addresses.isEmpty()) {
             return ResponseEntity
@@ -160,7 +167,7 @@ public class DeliveryAddressController {
     }
 
     @GetMapping("/addresses/search/by-state")
-    public ResponseEntity<?> getAddressesByState(@RequestParam String state) {
+    public ResponseEntity<?> getAddressesByState(@RequestParam @NotBlank String state) {
         List<DeliveryAddress> addresses = deliveryAddressService.getByState(state);
         if (addresses == null || addresses.isEmpty()) {
             return ResponseEntity
