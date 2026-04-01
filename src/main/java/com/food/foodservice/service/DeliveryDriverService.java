@@ -3,17 +3,19 @@ package com.food.foodservice.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.DeliveryDriver;
 import com.food.foodservice.repository.DeliveryDriverRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class DeliveryDriverService {
 
-    @Autowired
-    private DeliveryDriverRepository repository;
+    
+    private final DeliveryDriverRepository repository;
 
     public List<DeliveryDriver> getAllDrivers() {
         return repository.findAll();
@@ -68,9 +70,9 @@ public class DeliveryDriverService {
         }).orElse(null);
     }
 
-    public void deleteDriver(int id) {
-        repository.deleteById(id);
-    }
+    // public void deleteDriver(int id) {
+    //     repository.deleteById(id);
+    // }
 
     public DeliveryDriver updateLocation(int id, Double lat, Double lon) {
    

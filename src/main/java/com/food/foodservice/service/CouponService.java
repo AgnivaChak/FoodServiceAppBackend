@@ -3,17 +3,19 @@ package com.food.foodservice.service;
 import java.util.List;
 import java.time.LocalDate;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.Coupon;
 import com.food.foodservice.repository.CouponRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class CouponService {
 
-    @Autowired
-    private CouponRepository repo;
+    
+    private final CouponRepository repo;
 
     public List<Coupon> getAll() {
         return repo.findAll();
@@ -56,7 +58,7 @@ public class CouponService {
         }).orElse(null);
     }
 
-    public void delete(int id) {
-        repo.deleteById(id);
-    }
+    // public void delete(int id) {
+    //     repo.deleteById(id);
+    // }
 }

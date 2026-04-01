@@ -2,24 +2,30 @@ package com.food.foodservice.controller;
 
 import com.food.foodservice.entity.Coupon;
 import com.food.foodservice.service.CouponService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @RestController
+@Validated
 @RequestMapping("/coupons")
+@RequiredArgsConstructor
 public class CouponController {
 
-    @Autowired
-    private CouponService couponService;
+    
+    private final CouponService couponService;
 
   
     @PostMapping
-    public ResponseEntity<?> createCoupon(@RequestBody Coupon coupon) {
+    public ResponseEntity<?> createCoupon(@Valid @RequestBody Coupon coupon) {
         if (coupon == null) {
             return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
@@ -67,7 +73,7 @@ public class CouponController {
 
     
     @GetMapping("/{id}")
-    public ResponseEntity<?> getCouponById(@PathVariable int id) {
+    public ResponseEntity<?> getCouponById(@PathVariable @Positive int id) {
         Coupon coupon = couponService.getById(id);
         if (coupon == null) {
             return ResponseEntity
@@ -110,7 +116,7 @@ public class CouponController {
 
     
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateCoupon(@PathVariable int id, @RequestBody Coupon coupon) {
+    public ResponseEntity<?> updateCoupon(@PathVariable @Positive int id, @Valid @RequestBody Coupon coupon) {
         if (coupon == null) {
             return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
