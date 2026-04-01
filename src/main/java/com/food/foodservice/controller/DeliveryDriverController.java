@@ -1,10 +1,9 @@
 package com.food.foodservice.controller;
 
-import com.food.foodservice.entity.DeliveryDriver;
-import com.food.foodservice.entity.Order;
-import com.food.foodservice.service.DeliveryDriverService;
-import com.food.foodservice.service.OrderService;
-import com.food.foodservice.util.PhoneUtils;
+import com.food.foodservice.entity.DeliveryAddress;
+import com.food.foodservice.entity.Customer;
+import com.food.foodservice.service.DeliveryAddressService;
+import com.food.foodservice.service.CustomerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,119 +18,162 @@ import java.util.List;
 
 @RestController
 @Validated
-@RequestMapping("/drivers")
 @RequiredArgsConstructor
-public class DeliveryDriverController {
-
-    
-    private final DeliveryDriverService deliveryDriverService;
-
-    
-    private final OrderService orderService;
+public class DeliveryAddressController {
 
    
-    @PostMapping
-    public ResponseEntity<?> createDriver(@Valid @RequestBody DeliveryDriver driver) {
-        if (driver != null) {
-            driver.setDriverPhone(PhoneUtils.normalizePhone(driver.getDriverPhone()));
+    private final DeliveryAddressService deliveryAddressService;
+
+    
+    private final CustomerService customerService;
+
+    
+    @PostMapping("/customers/{customerId}/addresses")
+    public ResponseEntity<?> addAddress(@PathVariable @Positive int customerId, @Valid @RequestBody DeliveryAddress address) {
+        
+        Customer customer = customerService.getCustomerById(customerId);
+        if (customer == null) {
+            return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body("Customer not found with id: " + customerId);
         }
-        if (driver == null) {
+       
+        if (address == null) {
             return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body("Driver details cannot be empty");
+                .body("Address details cannot be empty");
         }
         
-        if (driver.getDriverName() == null || driver.getDriverName().trim().isEmpty()) {
+        if (address.getAddressLine1() == null || address.getAddressLine1().trim().isEmpty()) {
             return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body("Driver name is required");
+                .body("Address line 1 is required");
         }
         
-        if (driver.getDriverPhone() == null || driver.getDriverPhone().trim().isEmpty()) {
+        if (address.getCity() == null || address.getCity().trim().isEmpty()) {
             return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body("Driver phone is required");
+                .body("City is required");
         }
         
-        DeliveryDriver created = deliveryDriverService.addDriver(driver);
+        if (address.getPostalCode() == null || address.getPostalCode().trim().isEmpty()) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("Postal code is required");
+        }
+        
+        
+        address.setCustomer(customer);
+        
+        DeliveryAddress created = deliveryAddressService.save(address);
         return ResponseEntity
             .status(HttpStatus.CREATED)
             .body(created);
     }
 
     
-    @GetMapping
-    public ResponseEntity<List<DeliveryDriver>> getAllDrivers() {
-        List<DeliveryDriver> drivers = deliveryDriverService.getAllDrivers();
-        return ResponseEntity.ok(drivers);
+    @GetMapping("/customers/{customerId}/addresses")
+    public ResponseEntity<?> getAddressesByCustomer(@PathVariable @Positive int customerId) {
+        
+        Customer customer = customerService.getCustomerById(customerId);
+        if (customer == null) {
+            return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body("Customer not found with id: " + customerId);
+        }
+        
+        List<DeliveryAddress> addresses = deliveryAddressService.getByCustomerId(customerId);
+        if (addresses == null || addresses.isEmpty()) {
+            return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body("No addresses found for customer with id: " + customerId);
+        }
+        return ResponseEntity.ok(addresses);
     }
 
     
-    @GetMapping("/{id}")
-    public ResponseEntity<DeliveryDriver> getDriverById(@PathVariable @Positive int id) {
-        DeliveryDriver driver = deliveryDriverService.getDriverById(id);
-        return ResponseEntity.ok(driver);
+    @GetMapping("/addresses/{id}")
+    public ResponseEntity<?> getAddressById(@PathVariable @Positive int id) {
+        DeliveryAddress address = deliveryAddressService.getById(id);
+        if (address == null) {
+            return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body("Address not found with id: " + id);
+        }
+        return ResponseEntity.ok(address);
     }
 
-    
-    @PutMapping("/{id}")
-    public ResponseEntity<DeliveryDriver> updateDriver(@PathVariable @Positive int id, @Valid @RequestBody DeliveryDriver driver) {
+   
+    @PutMapping("/addresses/{id}")
+    public ResponseEntity<?> updateAddress(@PathVariable @Positive int id, @Valid @RequestBody DeliveryAddress address) {
         
-        deliveryDriverService.getDriverById(id);
-        
-        if (driver != null) {
-            driver.setDriverPhone(PhoneUtils.normalizePhone(driver.getDriverPhone()));
-        }
-        if (driver == null) {
-            throw new IllegalArgumentException("Driver details cannot be empty");
+        DeliveryAddress existing = deliveryAddressService.getById(id);
+        if (existing == null) {
+            return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body("Address not found with id: " + id);
         }
         
-        if (driver.getDriverName() == null || driver.getDriverName().trim().isEmpty()) {
-            throw new IllegalArgumentException("Driver name is required");
+        
+        if (address == null) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("Address details cannot be empty");
         }
         
-        if (driver.getDriverPhone() == null || driver.getDriverPhone().trim().isEmpty()) {
-            throw new IllegalArgumentException("Driver phone is required");
+        
+        if (address.getAddressLine1() == null || address.getAddressLine1().trim().isEmpty()) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("Address line 1 is required and cannot be empty");
         }
         
-        if (driver.getDriverVehicle() == null || driver.getDriverVehicle().trim().isEmpty()) {
-            throw new IllegalArgumentException("Driver vehicle is required");
+       
+        if (address.getCity() == null || address.getCity().trim().isEmpty()) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("City is required and cannot be empty");
         }
         
-        DeliveryDriver updated = deliveryDriverService.updateDriver(id, driver);
+        
+        if (address.getPostalCode() == null || address.getPostalCode().trim().isEmpty()) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("Postal code is required and cannot be empty");
+        }
+        
+        
+        existing.setAddressLine1(address.getAddressLine1());
+        existing.setAddressLine2(address.getAddressLine2());
+        existing.setCity(address.getCity());
+        existing.setState(address.getState());
+        existing.setPostalCode(address.getPostalCode());
+        
+        DeliveryAddress updated = deliveryAddressService.save(existing);
         return ResponseEntity.ok(updated);
     }
 
     
-    
 
-    @GetMapping("/search/by-name")
-    public ResponseEntity<?> getDriversByName(@RequestParam @NotBlank String name) {
-        List<DeliveryDriver> drivers = deliveryDriverService.getDriversByName(name);
-        if (drivers == null || drivers.isEmpty()) {
+    @GetMapping("/addresses/search/by-city")
+    public ResponseEntity<?> getAddressesByCity(@RequestParam @NotBlank String city) {
+        List<DeliveryAddress> addresses = deliveryAddressService.getByCity(city);
+        if (addresses == null || addresses.isEmpty()) {
             return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body("No drivers found with name: " + name);
+                .body("No addresses found in city: " + city);
         }
-        return ResponseEntity.ok(drivers);
+        return ResponseEntity.ok(addresses);
     }
 
-
-    @GetMapping("/{id}/orders")
-    public ResponseEntity<?> getDriverOrders(@PathVariable @Positive int id) {
-        DeliveryDriver driver = deliveryDriverService.getDriverById(id);
-        if (driver == null) {
+    @GetMapping("/addresses/search/by-state")
+    public ResponseEntity<?> getAddressesByState(@RequestParam @NotBlank String state) {
+        List<DeliveryAddress> addresses = deliveryAddressService.getByState(state);
+        if (addresses == null || addresses.isEmpty()) {
             return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body("Driver not found with id: " + id);
+                .body("No addresses found in state: " + state);
         }
-        
-        List<Order> orders = orderService.getOrdersByDriverId(id);
-        if (orders == null || orders.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No orders found for driver with id: " + id);
-        }
-        return ResponseEntity.ok(orders);
+        return ResponseEntity.ok(addresses);
     }
 }

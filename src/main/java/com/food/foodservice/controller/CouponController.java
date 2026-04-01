@@ -25,7 +25,7 @@ public class CouponController {
 
   
     @PostMapping
-    public ResponseEntity<Coupon> createCoupon(@Valid @RequestBody Coupon coupon) {
+    public ResponseEntity<?> createCoupon(@Valid @RequestBody Coupon coupon) {
         if (coupon == null) {
             throw new IllegalArgumentException("Coupon details cannot be empty");
         }
@@ -62,7 +62,7 @@ public class CouponController {
 
     
     @GetMapping("/{id}")
-    public ResponseEntity<Coupon> getCouponById(@PathVariable @Positive int id) {
+    public ResponseEntity<?> getCouponById(@PathVariable @Positive int id) {
         Coupon coupon = couponService.getById(id);
         return ResponseEntity.ok(coupon);
     }
@@ -93,10 +93,7 @@ public class CouponController {
 
     
     @PutMapping("/{id}")
-    public ResponseEntity<Coupon> updateCoupon(@PathVariable @Positive int id, @Valid @RequestBody Coupon coupon) {
-      
-        couponService.getById(id);
-        
+    public ResponseEntity<?> updateCoupon(@PathVariable @Positive int id, @Valid @RequestBody Coupon coupon) {
         if (coupon == null) {
             throw new IllegalArgumentException("Coupon details cannot be empty");
         }

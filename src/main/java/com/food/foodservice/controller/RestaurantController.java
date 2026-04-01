@@ -56,13 +56,21 @@ public class RestaurantController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Restaurant> getRestaurantById(@PathVariable @Positive int id) {
+    public ResponseEntity<?> getRestaurantById(@PathVariable @Positive int id) {
         Restaurant restaurant = restaurantService.getRestaurantById(id);
         return ResponseEntity.ok(restaurant);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Restaurant> updateRestaurant(@PathVariable @Positive int id, @Valid @RequestBody Restaurant restaurant) {
+    public ResponseEntity<?> updateRestaurant(@PathVariable @Positive int id, @Valid @RequestBody Restaurant restaurant) {
+        if (restaurant != null) {
+            restaurant.setRestaurantPhone(PhoneUtils.normalizePhone(restaurant.getRestaurantPhone()));
+        }
+        if (restaurant == null) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("Restaurant details cannot be empty");
+        }
         
         restaurantService.getRestaurantById(id);
         

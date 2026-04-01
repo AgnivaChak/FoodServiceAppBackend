@@ -34,6 +34,14 @@ public class MenuItemService {
         return menuItemRepository.findByItemPriceBetween(minPrice, maxPrice);
     }
 
+    public List<MenuItem> getMenuItemsByRestaurantAndName(int restaurantId, String name) {
+        return menuItemRepository.findByRestaurantIdAndItemNameContainingIgnoreCase(restaurantId, name);
+    }
+
+    public List<MenuItem> getMenuItemsByRestaurantAndPriceRange(int restaurantId, double minPrice, double maxPrice) {
+        return menuItemRepository.findByRestaurantIdAndItemPriceBetween(restaurantId, minPrice, maxPrice);
+    }
+
     
     public List<MenuItem> getMenuItemsByRestaurantId(int restaurantId) {
         return menuItemRepository.findByRestaurantId(restaurantId);

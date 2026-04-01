@@ -5,7 +5,6 @@ import com.food.foodservice.entity.Order;
 
 import com.food.foodservice.service.RatingService;
 import com.food.foodservice.service.OrderService;
-import com.food.foodservice.service.RestaurantService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,18 +29,19 @@ public class RatingController {
     
     private final OrderService orderService;
 
-    
-    private final RestaurantService restaurantService;
-
 
     @PostMapping
-    public ResponseEntity<Rating> createRating(@Valid @RequestBody Rating rating) {
+    public ResponseEntity<?> createRating(@Valid @RequestBody Rating rating) {
         if (rating == null) {
             throw new IllegalArgumentException("Rating details cannot be empty");
         }
         
-        
         Order order = orderService.getOrderById(rating.getOrderId());
+        if (order == null) {
+            return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body("Order not found with id: " + rating.getOrderId());
+        }
         
         if (rating.getRating() < 1 || rating.getRating() > 5) {
             throw new IllegalArgumentException("Rating must be between 1 and 5");
@@ -51,6 +51,7 @@ public class RatingController {
             throw new IllegalArgumentException("Review text is required");
         }
         
+
         
         if (rating.getRestaurantId() > 0) {
             restaurantService.getRestaurantById(rating.getRestaurantId());  
@@ -76,44 +77,37 @@ public class RatingController {
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<Rating> getRatingById(@PathVariable @Positive int id) {
+    public ResponseEntity<?> getRatingById(@PathVariable @Positive int id) {
         Rating rating = ratingService.getById(id);
         return ResponseEntity.ok(rating);
     }
 
 
     @GetMapping("/orders/{orderId}/rating")
-    public ResponseEntity<Rating> getRatingByOrderId(@PathVariable @Positive int orderId) {
-        orderService.getOrderById(orderId);  // Validates order exists
+    public ResponseEntity<?> getRatingByOrderId(@PathVariable @Positive int orderId) {
+        Order order = orderService.getOrderById(orderId);
+        if (order == null) {
+            return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body("Order not found with id: " + orderId);
+        }
+        
         Rating rating = ratingService.getByOrderId(orderId);
         return ResponseEntity.ok(rating);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Rating> updateRating(@PathVariable @Positive int id, @Valid @RequestBody Rating rating) {
+    public ResponseEntity<?> updateRating(@PathVariable @Positive int id, @Valid @RequestBody Rating rating) {
         Rating existing = ratingService.getById(id);
         
         if (rating == null) {
             throw new IllegalArgumentException("Rating details cannot be empty");
         }
         
-
-        
-        if (rating.getOrderId() > 0) {
-            orderService.getOrderById(rating.getOrderId()); 
-        }
-        
-        if (rating.getRestaurantId() > 0) {
-            restaurantService.getRestaurantById(rating.getRestaurantId());  
-        }
-        
-        existing.setRating(rating.getRating());
-        existing.setReview(rating.getReview());
-        if (rating.getOrderId() > 0) {
-            existing.setOrderId(rating.getOrderId());
-        }
-        if (rating.getRestaurantId() > 0) {
-            existing.setRestaurantId(rating.getRestaurantId());
+        if (rating.getRating() < 1 || rating.getRating() > 5) {
+            return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body("Rating must be between 1 and 5");
         }
         
         existing.setRating(rating.getRating());
