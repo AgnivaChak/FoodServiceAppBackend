@@ -3,30 +3,30 @@ package com.food.foodservice.controller;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 import com.food.foodservice.entity.OrdersCoupons;
-import com.food.foodservice.entity.Order;
-import com.food.foodservice.entity.Coupon;
+
 import com.food.foodservice.service.OrdersCouponsService;
-import com.food.foodservice.service.OrderService;
-import com.food.foodservice.service.CouponService;
+
 
 @RestController
+@Validated
 @RequestMapping("/orderscoupons")
+@RequiredArgsConstructor
 public class OrdersCouponsController {
 
-    @Autowired
-    private OrdersCouponsService service;
+    
+    private final OrdersCouponsService service;
 
-    @Autowired
-    private OrderService orderService;
-
-    @Autowired
-    private CouponService couponService;
+   
 
     @GetMapping
     public List<OrdersCoupons> getAll() {
@@ -34,13 +34,13 @@ public class OrdersCouponsController {
     }
 
     @PostMapping
-    public OrdersCoupons create(@RequestBody OrdersCoupons obj) {
+    public OrdersCoupons create(@Valid @RequestBody OrdersCoupons obj) {
         return service.save(obj);
     }
 
     
     @GetMapping("/{orderId}/{couponId}")
-    public ResponseEntity<?> getByCompositeKey(@PathVariable int orderId, @PathVariable int couponId) {
+    public ResponseEntity<?> getByCompositeKey(@PathVariable @Positive int orderId, @PathVariable @Positive int couponId) {
         OrdersCoupons oc = service.getById(orderId, couponId);
         if (oc == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("OrdersCoupons not found for given orderId and couponId");
@@ -50,10 +50,10 @@ public class OrdersCouponsController {
 
     
 
-    @PutMapping("/{orderId}/{couponId}")
-    public ResponseEntity<?> updateOrdersCoupons(
-            @PathVariable int orderId,
-            @PathVariable int couponId,
+        @PutMapping("/{orderId}/{couponId}")
+        public ResponseEntity<?> updateOrdersCoupons(
+            @PathVariable @Positive int orderId,
+            @PathVariable @Positive int couponId,
             @RequestBody Map<String, Integer> updateMap) {
 
         if (updateMap == null || updateMap.isEmpty()) {
@@ -72,29 +72,20 @@ public class OrdersCouponsController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Provide newOrderId or newCouponId to update");
         }
 
-        if (newOrderId != null) {
-            Order newOrder = orderService.getOrderById(newOrderId);
-            if (newOrder == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Order not found with id: " + newOrderId);
-            }
-            existing.setOrder(newOrder);
-        }
+        
+        int targetOrderId = (newOrderId != null) ? newOrderId : orderId;
+        int targetCouponId = (newCouponId != null) ? newCouponId : couponId;
 
-        if (newCouponId != null) {
-            Coupon newCoupon = couponService.getById(newCouponId);
-            if (newCoupon == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Coupon not found with id: " + newCouponId);
-            }
-            existing.setCoupon(newCoupon);
+        
+        OrdersCoupons updated = service.update(orderId, couponId, targetOrderId, targetCouponId);
+        if (updated == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Failed to update OrdersCoupons with provided ids");
         }
-
-    
-        OrdersCoupons updated = service.save(existing);
         return ResponseEntity.ok(updated);
     }
 
     @GetMapping("/search/by-order")
-    public ResponseEntity<?> getByOrderId(@RequestParam int orderId) {
+    public ResponseEntity<?> getByOrderId(@RequestParam @Positive int orderId) {
         List<OrdersCoupons> items = service.getByOrderId(orderId);
         if (items == null || items.isEmpty()) {
             return ResponseEntity
@@ -105,7 +96,7 @@ public class OrdersCouponsController {
     }
 
     @GetMapping("/search/by-coupon")
-    public ResponseEntity<?> getByCouponId(@RequestParam int couponId) {
+    public ResponseEntity<?> getByCouponId(@RequestParam @Positive int couponId) {
         List<OrdersCoupons> items = service.getByCouponId(couponId);
         if (items == null || items.isEmpty()) {
             return ResponseEntity

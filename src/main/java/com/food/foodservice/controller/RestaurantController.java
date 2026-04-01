@@ -5,24 +5,31 @@ import com.food.foodservice.entity.Rating;
 import com.food.foodservice.entity.DeliveryAddress;
 import com.food.foodservice.service.RestaurantService;
 import com.food.foodservice.util.PhoneUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
 @RestController
+@Validated
 @RequestMapping("/restaurants")
+@RequiredArgsConstructor
 public class RestaurantController {
 
-    @Autowired
-    private RestaurantService restaurantService;
+    
+    private final RestaurantService restaurantService;
 
     @PostMapping
-    public ResponseEntity<?> createRestaurant(@RequestBody Restaurant restaurant) {
+    public ResponseEntity<?> createRestaurant(@Valid @RequestBody Restaurant restaurant) {
         if (restaurant != null) {
-            restaurant.setRestaurantPhone(PhoneUtils.normalizeForStorage(restaurant.getRestaurantPhone()));
+            restaurant.setRestaurantPhone(PhoneUtils.normalizePhone(restaurant.getRestaurantPhone()));
         }
         if (restaurant == null) {
             return ResponseEntity
@@ -49,7 +56,7 @@ public class RestaurantController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getRestaurantById(@PathVariable int id) {
+    public ResponseEntity<?> getRestaurantById(@PathVariable @Positive int id) {
         Restaurant restaurant = restaurantService.getRestaurantById(id);
         if (restaurant == null) {
             return ResponseEntity
@@ -60,9 +67,9 @@ public class RestaurantController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateRestaurant(@PathVariable int id, @RequestBody Restaurant restaurant) {
+    public ResponseEntity<?> updateRestaurant(@PathVariable @Positive int id, @Valid @RequestBody Restaurant restaurant) {
         if (restaurant != null) {
-            restaurant.setRestaurantPhone(PhoneUtils.normalizeForStorage(restaurant.getRestaurantPhone()));
+            restaurant.setRestaurantPhone(PhoneUtils.normalizePhone(restaurant.getRestaurantPhone()));
         }
         if (restaurant == null) {
             return ResponseEntity
@@ -88,7 +95,7 @@ public class RestaurantController {
     
 
     @GetMapping("/search/by-name")
-    public ResponseEntity<?> getRestaurantsByName(@RequestParam String name) {
+    public ResponseEntity<?> getRestaurantsByName(@RequestParam @NotBlank String name) {
         List<Restaurant> restaurants = restaurantService.getRestaurantsByName(name);
         if (restaurants == null || restaurants.isEmpty()) {
             return ResponseEntity
@@ -100,7 +107,7 @@ public class RestaurantController {
 
 
     @GetMapping("/{id}/reviews")
-    public ResponseEntity<?> getRestaurantReviews(@PathVariable int id) {
+    public ResponseEntity<?> getRestaurantReviews(@PathVariable @Positive int id) {
         Restaurant restaurant = restaurantService.getRestaurantById(id);
         if (restaurant == null) {
             return ResponseEntity
@@ -118,7 +125,7 @@ public class RestaurantController {
     }
 
     @GetMapping("/{id}/delivery-areas")
-    public ResponseEntity<?> getDeliveryAreas(@PathVariable int id) {
+    public ResponseEntity<?> getDeliveryAreas(@PathVariable @Positive int id) {
         Restaurant restaurant = restaurantService.getRestaurantById(id);
         if (restaurant == null) {
             return ResponseEntity
