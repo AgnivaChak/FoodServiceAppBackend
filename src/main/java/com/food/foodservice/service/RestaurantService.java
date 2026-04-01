@@ -2,11 +2,13 @@ package com.food.foodservice.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.Restaurant;
 import com.food.foodservice.repository.RestaurantRepository;
+
+import lombok.RequiredArgsConstructor;
+
 import com.food.foodservice.entity.MenuItem;
 import com.food.foodservice.entity.Rating;
 import com.food.foodservice.repository.MenuItemRepository;
@@ -18,24 +20,24 @@ import com.food.foodservice.entity.DeliveryAddress;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.ArrayList;
-import java.util.stream.Collectors;
 @Service
+@RequiredArgsConstructor
 public class RestaurantService {
 
-    @Autowired
-    private RestaurantRepository restaurantRepository;
     
-    @Autowired
-    private MenuItemRepository menuItemRepository;
-
-    @Autowired
-    private RatingRepository ratingRepository;
+    private final RestaurantRepository restaurantRepository;
     
-    @Autowired
-    private OrderRepository orderRepository;
+    
+    private final MenuItemRepository menuItemRepository;
 
-    @Autowired
-    private DeliveryAddressRepository deliveryAddressRepository;
+    
+    private final RatingRepository ratingRepository;
+    
+    
+    private final OrderRepository orderRepository;
+
+    
+    private final DeliveryAddressRepository deliveryAddressRepository;
     
     public List<Restaurant> getAllRestaurants() {
         return restaurantRepository.findAll();
