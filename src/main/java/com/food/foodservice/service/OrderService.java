@@ -76,7 +76,5 @@ public class OrderService {
         }).orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
     }
 
-    // public void deleteOrder(int id) {
-    //     repository.deleteById(id);
-    // }
+
 }

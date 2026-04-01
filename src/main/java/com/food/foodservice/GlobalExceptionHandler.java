@@ -78,24 +78,4 @@ public class GlobalExceptionHandler {
         body.put("errors", errors);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
-
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
-        Map<String, Object> body = new HashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("error", "Invalid request body format or data type. Please check your JSON and ensure all fields have the correct data types.");
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
-    }
-
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<Object> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        Map<String, Object> body = new HashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        String error = String.format("Invalid data type for parameter '%s'. Expected type: %s, but got: %s",
-                ex.getName(),
-                ex.getRequiredType().getSimpleName(),
-                ex.getValue());
-        body.put("error", error);
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
-    }
 }
