@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.Order;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.OrderRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,8 @@ public class OrderService {
     }
 
     public Order getOrderById(int id) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", id));
     }
 
     public List<Order> getOrdersByCustomerId(int customerId) {
@@ -57,21 +59,21 @@ public class OrderService {
             order.setRestaurant(updatedOrder.getRestaurant());
             order.setDeliveryDriver(updatedOrder.getDeliveryDriver());
             return repository.save(order);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("Order", "id", id));
     }
 
     public Order assignDriver(int orderId, com.food.foodservice.entity.DeliveryDriver driver) {
         return repository.findById(orderId).map(order -> {
             order.setDeliveryDriver(driver);
             return repository.save(order);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
     }
 
     public Order updateStatus(int orderId, String status) {
         return repository.findById(orderId).map(order -> {
             order.setOrderStatus(status);
             return repository.save(order);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
     }
 
 

@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.DeliveryAddress;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.DeliveryAddressRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -21,7 +22,8 @@ public class DeliveryAddressService {
     }
 
     public DeliveryAddress getById(int id) {
-        return repo.findById(id).orElse(null);
+        return repo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("DeliveryAddress", "id", id));
     }
 
     public List<DeliveryAddress> getByCustomerId(int customerId) {

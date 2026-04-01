@@ -38,13 +38,9 @@ public class OrdersCouponsController {
         return service.save(obj);
     }
 
-    
     @GetMapping("/{orderId}/{couponId}")
     public ResponseEntity<?> getByCompositeKey(@PathVariable @Positive int orderId, @PathVariable @Positive int couponId) {
         OrdersCoupons oc = service.getById(orderId, couponId);
-        if (oc == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("OrdersCoupons not found for given orderId and couponId");
-        }
         return ResponseEntity.ok(oc);
     }
 
@@ -56,20 +52,18 @@ public class OrdersCouponsController {
             @PathVariable @Positive int couponId,
             @RequestBody Map<String, Integer> updateMap) {
 
-        if (updateMap == null || updateMap.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Nothing to update");
-        }
+       
+        service.getById(orderId, couponId);
 
-        OrdersCoupons existing = service.getById(orderId, couponId);
-        if (existing == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("OrdersCoupons not found for given orderId and couponId");
+        if (updateMap == null || updateMap.isEmpty()) {
+            throw new IllegalArgumentException("Nothing to update");
         }
 
         Integer newOrderId = updateMap.get("newOrderId");
         Integer newCouponId = updateMap.get("newCouponId");
 
         if (newOrderId == null && newCouponId == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Provide newOrderId or newCouponId to update");
+            throw new IllegalArgumentException("Provide newOrderId or newCouponId to update");
         }
 
         
@@ -88,9 +82,7 @@ public class OrdersCouponsController {
     public ResponseEntity<?> getByOrderId(@RequestParam @Positive int orderId) {
         List<OrdersCoupons> items = service.getByOrderId(orderId);
         if (items == null || items.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No coupons found for order with id: " + orderId);
+            throw new IllegalArgumentException("No order coupons found for order with id: " + orderId);
         }
         return ResponseEntity.ok(items);
     }
@@ -99,9 +91,7 @@ public class OrdersCouponsController {
     public ResponseEntity<?> getByCouponId(@RequestParam @Positive int couponId) {
         List<OrdersCoupons> items = service.getByCouponId(couponId);
         if (items == null || items.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No orders found for coupon with id: " + couponId);
+            throw new IllegalArgumentException("No order coupons found for coupon with id: " + couponId);
         }
         return ResponseEntity.ok(items);
     }

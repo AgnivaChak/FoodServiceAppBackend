@@ -26,9 +26,11 @@ public class Rating {
     private String review;
 
     @Column(name = "restaurant_id")
+    @Positive(message = "Restaurant ID must be a positive number")
     private int restaurantId;
 
     @Column(name = "order_id")
+    @Positive(message = "Order ID must be a positive number")
     private int orderId;
 
     @ManyToOne

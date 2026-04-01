@@ -73,11 +73,6 @@ public class CustomerController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getCustomerById(@PathVariable @Positive int id) {
         Customer customer = customerService.getCustomerById(id);
-        if (customer == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Customer not found with id: " + id);
-        }
         return ResponseEntity.ok(customer);
     }
 
@@ -107,19 +102,12 @@ public class CustomerController {
                 .body("Customer email is required and cannot be empty");
         }
         
+        customerService.getCustomerById(id);
         
-        if (customer.getCustomerPhone() == null || customer.getCustomerPhone().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Customer phone is required and cannot be empty");
+        if (customer != null) {
+            customer.setCustomerPhone(PhoneUtils.normalizePhone(customer.getCustomerPhone()));
         }
-        
         Customer updated = customerService.updateCustomer(id, customer);
-        if (updated == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Customer not found with id: " + id);
-        }
         return ResponseEntity.ok(updated);
     }
 
@@ -138,7 +126,6 @@ public class CustomerController {
 
     
 
-
     @GetMapping("/{id}/orders")
     public ResponseEntity<?> getCustomerOrders(@PathVariable @Positive int id) {
         Customer customer = customerService.getCustomerById(id);
@@ -149,11 +136,6 @@ public class CustomerController {
         }
         
         List<Order> orders = orderService.getOrdersByCustomerId(id);
-        if (orders == null || orders.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No orders found for customer with id: " + id);
-        }
         return ResponseEntity.ok(orders);
     }
 
@@ -167,11 +149,6 @@ public class CustomerController {
         }
         
         List<Rating> reviews = ratingService.getRatingsByCustomerId(id);
-        if (reviews == null || reviews.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No reviews found for customer with id: " + id);
-        }
         return ResponseEntity.ok(reviews);
     }
 }

@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.Customer;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.CustomerRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,8 @@ public class CustomerService {
     }
 
     public Customer getCustomerById(int id) {
-        return customerRepository.findById(id).orElse(null);
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", "id", id));
     }
 
     public List<Customer> getCustomersByName(String customerName) {
@@ -64,7 +66,7 @@ public class CustomerService {
             customer.setCustomerEmail(updatedCustomer.getCustomerEmail());
             customer.setCustomerPhone(updatedCustomer.getCustomerPhone());
             return customerRepository.save(customer);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("Customer", "id", id));
     }
 
     // public void deleteCustomer(int id) {

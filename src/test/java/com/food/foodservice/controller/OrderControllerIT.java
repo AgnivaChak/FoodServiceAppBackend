@@ -3,8 +3,10 @@ package com.food.foodservice.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.food.foodservice.TestDataFactory;
 import com.food.foodservice.entity.Order;
+import com.food.foodservice.service.CustomerService;
 import com.food.foodservice.service.DeliveryDriverService;
 import com.food.foodservice.service.OrderService;
+import com.food.foodservice.service.RestaurantService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -38,9 +40,17 @@ class OrderControllerIT {
     @MockBean
     private DeliveryDriverService deliveryDriverService;
 
+    @MockBean
+    private CustomerService customerService;
+
+    @MockBean
+    private RestaurantService restaurantService;
+
     @Test
     void createOrder_shouldReturnCreated() throws Exception {
         Order order = TestDataFactory.order();
+        when(customerService.getCustomerById(1)).thenReturn(TestDataFactory.customer());
+        when(restaurantService.getRestaurantById(1)).thenReturn(TestDataFactory.restaurant());
         when(orderService.addOrder(any(Order.class))).thenReturn(order);
 
         mockMvc.perform(post("/orders")
@@ -68,6 +78,9 @@ class OrderControllerIT {
     @Test
     void updateOrder_shouldReturnOk() throws Exception {
         Order order = TestDataFactory.order();
+        when(orderService.getOrderById(1)).thenReturn(order);
+        when(customerService.getCustomerById(1)).thenReturn(TestDataFactory.customer());
+        when(restaurantService.getRestaurantById(1)).thenReturn(TestDataFactory.restaurant());
         when(orderService.updateOrder(org.mockito.ArgumentMatchers.eq(1), any(Order.class))).thenReturn(order);
 
         mockMvc.perform(put("/orders/1")

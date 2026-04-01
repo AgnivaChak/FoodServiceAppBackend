@@ -58,11 +58,6 @@ public class RestaurantController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getRestaurantById(@PathVariable @Positive int id) {
         Restaurant restaurant = restaurantService.getRestaurantById(id);
-        if (restaurant == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Restaurant not found with id: " + id);
-        }
         return ResponseEntity.ok(restaurant);
     }
 
@@ -77,18 +72,12 @@ public class RestaurantController {
                 .body("Restaurant details cannot be empty");
         }
         
-        if (restaurant.getRestaurantName() == null || restaurant.getRestaurantName().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Restaurant name is required");
-        }
+        restaurantService.getRestaurantById(id);
         
-        Restaurant updated = restaurantService.updateRestaurant(id, restaurant);
-        if (updated == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Restaurant not found with id: " + id);
+        if (restaurant != null) {
+            restaurant.setRestaurantPhone(PhoneUtils.normalizePhone(restaurant.getRestaurantPhone()));
         }
+        Restaurant updated = restaurantService.updateRestaurant(id, restaurant);
         return ResponseEntity.ok(updated);
     }
 

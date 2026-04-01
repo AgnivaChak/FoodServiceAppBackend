@@ -3,6 +3,7 @@ package com.food.foodservice.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.food.foodservice.TestDataFactory;
 import com.food.foodservice.entity.Coupon;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.service.CouponService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,7 +39,8 @@ class CouponControllerIT {
     @Test
     void createCoupon_shouldReturnCreated() throws Exception {
         Coupon coupon = TestDataFactory.coupon();
-        when(couponService.getByCouponCode("SAVE10")).thenReturn(null);
+        when(couponService.getByCouponCode("SAVE10"))
+            .thenThrow(new ResourceNotFoundException("Coupon", "code", "SAVE10"));
         when(couponService.save(any(Coupon.class))).thenReturn(coupon);
 
         mockMvc.perform(post("/coupons")

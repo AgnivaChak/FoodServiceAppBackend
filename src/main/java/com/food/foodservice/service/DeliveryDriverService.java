@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.DeliveryDriver;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.DeliveryDriverRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,8 @@ public class DeliveryDriverService {
     }
 
     public DeliveryDriver getDriverById(int id) {
-        return repository.findById(id).orElse(null);
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("DeliveryDriver", "id", id));
     }
 
     public List<DeliveryDriver> getDriversByName(String driverName) {
@@ -67,7 +69,7 @@ public class DeliveryDriverService {
             driver.setDriverPhone(updatedDriver.getDriverPhone());
             driver.setDriverVehicle(updatedDriver.getDriverVehicle());
             return repository.save(driver);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("DeliveryDriver", "id", id));
     }
 
     // public void deleteDriver(int id) {

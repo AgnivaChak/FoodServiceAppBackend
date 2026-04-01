@@ -2,7 +2,7 @@ package com.food.foodservice.controller;
 
 import com.food.foodservice.entity.OrderItem;
 import com.food.foodservice.entity.Order;
-import com.food.foodservice.entity.MenuItem;
+
 import com.food.foodservice.service.OrderItemService;
 import com.food.foodservice.service.OrderService;
 import com.food.foodservice.service.MenuItemService;
@@ -32,123 +32,66 @@ public class OrderItemController {
     private final MenuItemService menuItemService;
 
     @PostMapping("/orders/{orderId}/items")
-    public ResponseEntity<?> addOrderItem(@PathVariable @Positive int orderId, @Valid @RequestBody OrderItem orderItem) {
+    public ResponseEntity<OrderItem> addOrderItem(@PathVariable @Positive int orderId, @Valid @RequestBody OrderItem orderItem) {
         Order order = orderService.getOrderById(orderId);
-        if (order == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order not found with id: " + orderId);
-        }
         
         if (orderItem == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Order item details cannot be empty");
+            throw new IllegalArgumentException("Order item details cannot be empty");
         }
         
-        MenuItem menuItem = menuItemService.getMenuItemById(orderItem.getMenuItem().getItemId());
-        if (menuItem == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Menu item not found with id: " + orderItem.getMenuItem().getItemId());
-        }
+        menuItemService.getMenuItemById(orderItem.getMenuItem().getItemId());  // Validates menu item exists
         
         if (orderItem.getQuantity() <= 0) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Quantity must be greater than 0");
+            throw new IllegalArgumentException("Quantity must be greater than 0");
         }
         
         orderItem.setOrder(order);
-        
         OrderItem created = orderItemService.save(orderItem);
-        return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .body(created);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @GetMapping("/orders/{orderId}/items")
-    public ResponseEntity<?> getOrderItems(@PathVariable @Positive int orderId) {
-       
-        Order order = orderService.getOrderById(orderId);
-        if (order == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order not found with id: " + orderId);
-        }
-        
+    public ResponseEntity<List<OrderItem>> getOrderItems(@PathVariable @Positive int orderId) {
+        orderService.getOrderById(orderId);  // Validates order exists
         List<OrderItem> items = orderItemService.getByOrderId(orderId);
-        if (items == null || items.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No items found for order with id: " + orderId);
-        }
         return ResponseEntity.ok(items);
     }
 
 
     @GetMapping("/order-items/{id}")
-    public ResponseEntity<?> getOrderItemById(@PathVariable @Positive int id) {
+    public ResponseEntity<OrderItem> getOrderItemById(@PathVariable @Positive int id) {
         OrderItem orderItem = orderItemService.getById(id);
-        if (orderItem == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order item not found with id: " + id);
-        }
         return ResponseEntity.ok(orderItem);
     }
 
 
     @PutMapping("/order-items/{id}")
-    public ResponseEntity<?> updateOrderItem(@PathVariable @Positive int id, @Valid @RequestBody OrderItem orderItem) {
-        
+    public ResponseEntity<OrderItem> updateOrderItem(@PathVariable @Positive int id, @Valid @RequestBody OrderItem orderItem) {
+       
         OrderItem existing = orderItemService.getById(id);
-        if (existing == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order item not found with id: " + id);
-        }
         
         if (orderItem == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Order item details cannot be empty");
+            throw new IllegalArgumentException("Order item details cannot be empty");
         }
         
         if (orderItem.getQuantity() <= 0) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Quantity must be greater than 0");
+            throw new IllegalArgumentException("Quantity must be greater than 0");
         }
         
         if (orderItem.getOrder() == null || orderItem.getOrder().getOrderId() <= 0) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Valid order_id is required");
+            throw new IllegalArgumentException("Valid order_id is required");
         }
         
         if (orderItem.getMenuItem() == null || orderItem.getMenuItem().getItemId() <= 0) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Valid item_id is required");
+            throw new IllegalArgumentException("Valid item_id is required");
         }
         
-        Order order = orderService.getOrderById(orderItem.getOrder().getOrderId());
-        if (order == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order not found with id: " + orderItem.getOrder().getOrderId());
-        }
+       
+        orderService.getOrderById(orderItem.getOrder().getOrderId());
+        menuItemService.getMenuItemById(orderItem.getMenuItem().getItemId());
         
-        MenuItem menuItem = menuItemService.getMenuItemById(orderItem.getMenuItem().getItemId());
-        if (menuItem == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Menu item not found with id: " + orderItem.getMenuItem().getItemId());
-        }
-        
-        existing.setOrder(order);
-        existing.setMenuItem(menuItem);
+        existing.setOrder(orderItem.getOrder());
+        existing.setMenuItem(orderItem.getMenuItem());
         existing.setQuantity(orderItem.getQuantity());
         
         OrderItem updated = orderItemService.save(existing);

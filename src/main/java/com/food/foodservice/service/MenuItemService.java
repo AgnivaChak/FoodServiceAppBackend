@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.MenuItem;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.MenuItemRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -21,7 +22,8 @@ public class MenuItemService {
     }
 
     public MenuItem getMenuItemById(int id) {
-        return menuItemRepository.findById(id).orElse(null);
+        return menuItemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("MenuItem", "id", id));
     }
 
     public List<MenuItem> getMenuItemsByName(String itemName) {
@@ -58,7 +60,7 @@ public class MenuItemService {
                 item.setRestaurantId(updatedItem.getRestaurantId());
             }
             return menuItemRepository.save(item);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("MenuItem", "id", id));
     }
 
     // public void deleteMenuItem(int id) {

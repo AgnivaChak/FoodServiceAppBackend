@@ -6,6 +6,7 @@ import com.food.foodservice.TestDataFactory;
 import com.food.foodservice.entity.Rating;
 import com.food.foodservice.service.OrderService;
 import com.food.foodservice.service.RatingService;
+import com.food.foodservice.service.RestaurantService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -39,10 +40,14 @@ class RatingControllerIT {
     @MockBean
     private OrderService orderService;
 
+    @MockBean
+    private RestaurantService restaurantService;
+
     @Test
     void createRating_shouldReturnCreated() throws Exception {
         Rating rating = TestDataFactory.rating();
         when(orderService.getOrderById(1)).thenReturn(TestDataFactory.order());
+        when(restaurantService.getRestaurantById(1)).thenReturn(TestDataFactory.restaurant());
         when(ratingService.save(any(Rating.class))).thenReturn(rating);
 
         mockMvc.perform(post("/ratings")
@@ -81,6 +86,7 @@ class RatingControllerIT {
         Rating rating = TestDataFactory.rating();
         when(ratingService.getById(1)).thenReturn(rating);
         when(orderService.getOrderById(1)).thenReturn(TestDataFactory.order());
+        when(restaurantService.getRestaurantById(1)).thenReturn(TestDataFactory.restaurant());
         when(ratingService.updateRating(1, rating)).thenReturn(rating);
 
         mockMvc.perform(put("/ratings/1")

@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 
 import com.food.foodservice.entity.MenuItem;
 import com.food.foodservice.entity.Rating;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.MenuItemRepository;
 import com.food.foodservice.repository.RatingRepository;
 import com.food.foodservice.repository.OrderRepository;
@@ -45,7 +46,8 @@ public class RestaurantService {
 
     
     public Restaurant getRestaurantById(int id) {
-        return restaurantRepository.findById(id).orElse(null);
+        return restaurantRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Restaurant", "id", id));
     }
 
     public List<Restaurant> getRestaurantsByName(String restaurantName) {
@@ -63,7 +65,7 @@ public class RestaurantService {
             restaurant.setRestaurantAddress(updatedRestaurant.getRestaurantAddress());
             restaurant.setRestaurantPhone(updatedRestaurant.getRestaurantPhone());
             return restaurantRepository.save(restaurant);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("Restaurant", "id", id));
     }
 
     

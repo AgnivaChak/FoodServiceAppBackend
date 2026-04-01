@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.Coupon;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.CouponRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -22,11 +23,13 @@ public class CouponService {
     }
 
     public Coupon getById(int id) {
-        return repo.findById(id).orElse(null);
+        return repo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Coupon", "id", id));
     }
     
     public Coupon getByCouponCode(String couponCode) {
-        return repo.findByCouponCode(couponCode).orElse(null);
+        return repo.findByCouponCode(couponCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Coupon", "couponCode", couponCode));
     }
     
     public List<Coupon> getActiveCoupons() {
@@ -55,7 +58,7 @@ public class CouponService {
             coupon.setDiscountAmount(updatedCoupon.getDiscountAmount());
             coupon.setExpiryDate(updatedCoupon.getExpiryDate());
             return repo.save(coupon);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("Coupon", "id", id));
     }
 
     // public void delete(int id) {
