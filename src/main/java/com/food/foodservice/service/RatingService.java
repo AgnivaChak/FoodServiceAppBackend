@@ -2,28 +2,33 @@ package com.food.foodservice.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.Rating;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.RatingRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class RatingService {
 
-    @Autowired
-    private RatingRepository repo;
+    
+    private final RatingRepository repo;
 
     public List<Rating> getAll() {
         return repo.findAll();
     }
 
     public Rating getById(int id) {
-        return repo.findById(id).orElse(null);
+        return repo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Rating", "id", id));
     }
 
     public Rating getByOrderId(int orderId) {
-        return repo.findByOrderId(orderId).orElse(null);
+        return repo.findByOrderId(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Rating", "orderId", orderId));
     }
 
     public List<Rating> getRatingsByRestaurantId(int restaurantId) {
@@ -45,10 +50,10 @@ public class RatingService {
             rating.setRating(updatedRating.getRating());
             rating.setReview(updatedRating.getReview());
             return repo.save(rating);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("Rating", "id", id));
     }
 
-    public void delete(int id) {
-        repo.deleteById(id);
-    }
+    // public void delete(int id) {
+    //     repo.deleteById(id);
+    // }
 }

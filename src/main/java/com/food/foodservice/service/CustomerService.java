@@ -3,24 +3,28 @@ package com.food.foodservice.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.Customer;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.CustomerRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class CustomerService {
 
-    @Autowired
-    private CustomerRepository customerRepository;
+    
+    private final CustomerRepository customerRepository;
 
     public List<Customer> getAllCustomers() {
         return customerRepository.findAll();
     }
 
     public Customer getCustomerById(int id) {
-        return customerRepository.findById(id).orElse(null);
+        return customerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Customer", "id", id));
     }
 
     public List<Customer> getCustomersByName(String customerName) {
@@ -62,10 +66,10 @@ public class CustomerService {
             customer.setCustomerEmail(updatedCustomer.getCustomerEmail());
             customer.setCustomerPhone(updatedCustomer.getCustomerPhone());
             return customerRepository.save(customer);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("Customer", "id", id));
     }
 
-    public void deleteCustomer(int id) {
-        customerRepository.deleteById(id);
-    }
+    // public void deleteCustomer(int id) {
+    //     customerRepository.deleteById(id);
+    // }
 }

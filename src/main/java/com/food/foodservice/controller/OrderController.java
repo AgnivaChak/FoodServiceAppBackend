@@ -4,6 +4,8 @@ import com.food.foodservice.entity.Order;
 import com.food.foodservice.entity.DeliveryDriver;
 import com.food.foodservice.service.OrderService;
 import com.food.foodservice.service.DeliveryDriverService;
+import com.food.foodservice.service.CustomerService;
+import com.food.foodservice.service.RestaurantService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,25 +30,29 @@ public class OrderController {
     
     private final DeliveryDriverService deliveryDriverService;
 
+    
+    private final CustomerService customerService;
+
+    
+    private final RestaurantService restaurantService;
+
     @PostMapping
     public ResponseEntity<?> createOrder(@Valid @RequestBody Order order) {
         if (order == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Order details cannot be empty");
+            throw new IllegalArgumentException("Order details cannot be empty");
         }
         
         if (order.getCustomer() == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Customer is required for the order");
+            throw new IllegalArgumentException("Customer is required for the order");
         }
         
         if (order.getRestaurant() == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Restaurant is required for the order");
+            throw new IllegalArgumentException("Restaurant is required for the order");
         }
+
+        
+        customerService.getCustomerById(order.getCustomer().getCustomerId());
+        restaurantService.getRestaurantById(order.getRestaurant().getRestaurantId());
         
         Order created = orderService.addOrder(order);
         return ResponseEntity
@@ -62,49 +68,36 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getOrderById(@PathVariable @Positive int id) {
+    public ResponseEntity<Order> getOrderById(@PathVariable @Positive int id) {
         Order order = orderService.getOrderById(id);
-        if (order == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order not found with id: " + id);
-        }
         return ResponseEntity.ok(order);
     }
 
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateOrder(@PathVariable @Positive int id, @Valid @RequestBody Order order) {
+    public ResponseEntity<Order> updateOrder(@PathVariable @Positive int id, @Valid @RequestBody Order order) {
         if (order == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Order details cannot be empty");
+            throw new IllegalArgumentException("Order details cannot be empty");
         }
         
         if (order.getCustomer() == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Customer is required for the order");
+            throw new IllegalArgumentException("Customer is required for the order");
         }
         
         if (order.getRestaurant() == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Restaurant is required for the order");
+            throw new IllegalArgumentException("Restaurant is required for the order");
         }
         
         if (order.getOrderStatus() == null || order.getOrderStatus().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Order status is required");
+            throw new IllegalArgumentException("Order status is required");
         }
+
         
+        orderService.getOrderById(id);
+        customerService.getCustomerById(order.getCustomer().getCustomerId());
+        restaurantService.getRestaurantById(order.getRestaurant().getRestaurantId());
+
         Order updated = orderService.updateOrder(id, order);
-        if (updated == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order not found with id: " + id);
-        }
         return ResponseEntity.ok(updated);
     }
 
@@ -156,7 +149,7 @@ public class OrderController {
 
     @PutMapping("/{id}/status")
     public ResponseEntity<?> updateOrderStatus(@PathVariable @Positive int id, @RequestBody Map<String, String> statusMap) {
-        // Check if order exists
+        
         Order existing = orderService.getOrderById(id);
         if (existing == null) {
             return ResponseEntity

@@ -2,60 +2,55 @@ package com.food.foodservice.controller;
 
 import com.food.foodservice.entity.Coupon;
 import com.food.foodservice.service.CouponService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDate;
 import java.util.List;
 
 @RestController
+@Validated
 @RequestMapping("/coupons")
+@RequiredArgsConstructor
 public class CouponController {
 
-    @Autowired
-    private CouponService couponService;
+    
+    private final CouponService couponService;
 
   
     @PostMapping
-    public ResponseEntity<?> createCoupon(@RequestBody Coupon coupon) {
+    public ResponseEntity<Coupon> createCoupon(@Valid @RequestBody Coupon coupon) {
         if (coupon == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Coupon details cannot be empty");
+            throw new IllegalArgumentException("Coupon details cannot be empty");
         }
         
         if (coupon.getCouponCode() == null || coupon.getCouponCode().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Coupon code is required");
+            throw new IllegalArgumentException("Coupon code is required");
         }
         
         if (coupon.getDiscountAmount() <= 0) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Discount amount must be greater than 0");
+            throw new IllegalArgumentException("Discount amount must be greater than 0");
         }
         
         if (coupon.getExpiryDate() == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Expiry date is required");
+            throw new IllegalArgumentException("Expiry date is required");
         }
         
-        
-        Coupon existing = couponService.getByCouponCode(coupon.getCouponCode());
-        if (existing != null) {
-            return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body("Coupon code already exists: " + coupon.getCouponCode());
+        try {
+            couponService.getByCouponCode(coupon.getCouponCode());
+            throw new IllegalArgumentException("Coupon code already exists: " + coupon.getCouponCode());
+        } catch (com.food.foodservice.exception.ResourceNotFoundException ex) {
+            
         }
         
         Coupon created = couponService.save(coupon);
-        return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .body(created);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
    
@@ -67,24 +62,14 @@ public class CouponController {
 
     
     @GetMapping("/{id}")
-    public ResponseEntity<?> getCouponById(@PathVariable int id) {
+    public ResponseEntity<Coupon> getCouponById(@PathVariable @Positive int id) {
         Coupon coupon = couponService.getById(id);
-        if (coupon == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Coupon not found with id: " + id);
-        }
         return ResponseEntity.ok(coupon);
     }
 
     @GetMapping("/code/{code}")
-    public ResponseEntity<?> getCouponByCode(@PathVariable String code) {
+    public ResponseEntity<Coupon> getCouponByCode(@PathVariable String code) {
         Coupon coupon = couponService.getByCouponCode(code);
-        if (coupon == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Coupon not found with code: " + code);
-        }
         return ResponseEntity.ok(coupon);
     }
 
@@ -97,60 +82,43 @@ public class CouponController {
 
     
     @GetMapping("/validate/{code}")
-    public ResponseEntity<?> validateCoupon(@PathVariable String code) {
+    public ResponseEntity<Coupon> validateCoupon(@PathVariable String code) {
+        Coupon coupon = couponService.getByCouponCode(code);
         boolean isValid = couponService.isCouponValid(code);
         if (!isValid) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Coupon is invalid or expired");
+            throw new IllegalArgumentException("Coupon is invalid or expired");
         }
-        Coupon coupon = couponService.getByCouponCode(code);
         return ResponseEntity.ok(coupon);
     }
 
     
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateCoupon(@PathVariable int id, @RequestBody Coupon coupon) {
+    public ResponseEntity<Coupon> updateCoupon(@PathVariable @Positive int id, @Valid @RequestBody Coupon coupon) {
+      
+        couponService.getById(id);
+        
         if (coupon == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Coupon details cannot be empty");
+            throw new IllegalArgumentException("Coupon details cannot be empty");
         }
         
-        
         if (coupon.getCouponCode() == null || coupon.getCouponCode().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Coupon code is required and cannot be empty");
+            throw new IllegalArgumentException("Coupon code is required and cannot be empty");
         }
         
         if (coupon.getDiscountAmount() <= 0) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Discount amount must be greater than 0");
+            throw new IllegalArgumentException("Discount amount must be greater than 0");
         }
-        
         
         if (coupon.getExpiryDate() == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Expiry date is required");
+            throw new IllegalArgumentException("Expiry date is required");
         }
-        
         
         java.time.LocalDate today = java.time.LocalDate.now();
         if (coupon.getExpiryDate().isBefore(today)) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Expiry date cannot be in the past");
+            throw new IllegalArgumentException("Expiry date cannot be in the past");
         }
         
         Coupon updated = couponService.updateCoupon(id, coupon);
-        if (updated == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Coupon not found with id: " + id);
-        }
         return ResponseEntity.ok(updated);
     }
 

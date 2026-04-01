@@ -3,30 +3,29 @@ package com.food.foodservice.controller;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 import com.food.foodservice.entity.OrdersCoupons;
-import com.food.foodservice.entity.Order;
-import com.food.foodservice.entity.Coupon;
+
 import com.food.foodservice.service.OrdersCouponsService;
-import com.food.foodservice.service.OrderService;
-import com.food.foodservice.service.CouponService;
+
 
 @RestController
+@Validated
 @RequestMapping("/orderscoupons")
+@RequiredArgsConstructor
 public class OrdersCouponsController {
 
-    @Autowired
-    private OrdersCouponsService service;
+    
+    private final OrdersCouponsService service;
 
-    @Autowired
-    private OrderService orderService;
-
-    @Autowired
-    private CouponService couponService;
+   
 
     @GetMapping
     public List<OrdersCoupons> getAll() {
@@ -34,83 +33,67 @@ public class OrdersCouponsController {
     }
 
     @PostMapping
-    public OrdersCoupons create(@RequestBody OrdersCoupons obj) {
+    public OrdersCoupons create(@Valid @RequestBody OrdersCoupons obj) {
+        if (obj == null) {
+            throw new IllegalArgumentException("OrdersCoupons details cannot be empty");
+        }
+        
+        if (obj.getOrder() != null && obj.getOrder().getOrderId() > 0) {
+            
+        }
+        if (obj.getCoupon() != null && obj.getCoupon().getCouponId() > 0) {
+            
+        }
         return service.save(obj);
     }
 
-    
     @GetMapping("/{orderId}/{couponId}")
-    public ResponseEntity<?> getByCompositeKey(@PathVariable int orderId, @PathVariable int couponId) {
+    public ResponseEntity<OrdersCoupons> getByCompositeKey(@PathVariable @Positive int orderId, @PathVariable @Positive int couponId) {
         OrdersCoupons oc = service.getById(orderId, couponId);
-        if (oc == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("OrdersCoupons not found for given orderId and couponId");
-        }
         return ResponseEntity.ok(oc);
     }
 
-    
-
     @PutMapping("/{orderId}/{couponId}")
-    public ResponseEntity<?> updateOrdersCoupons(
-            @PathVariable int orderId,
-            @PathVariable int couponId,
-            @RequestBody Map<String, Integer> updateMap) {
+    public ResponseEntity<OrdersCoupons> updateOrdersCoupons(
+        @PathVariable @Positive int orderId,
+        @PathVariable @Positive int couponId,
+        @RequestBody Map<String, Integer> updateMap) {
+
+       
+        service.getById(orderId, couponId);
 
         if (updateMap == null || updateMap.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Nothing to update");
-        }
-
-        OrdersCoupons existing = service.getById(orderId, couponId);
-        if (existing == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("OrdersCoupons not found for given orderId and couponId");
+            throw new IllegalArgumentException("Nothing to update");
         }
 
         Integer newOrderId = updateMap.get("newOrderId");
         Integer newCouponId = updateMap.get("newCouponId");
 
         if (newOrderId == null && newCouponId == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Provide newOrderId or newCouponId to update");
+            throw new IllegalArgumentException("Provide newOrderId or newCouponId to update");
         }
 
-        if (newOrderId != null) {
-            Order newOrder = orderService.getOrderById(newOrderId);
-            if (newOrder == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Order not found with id: " + newOrderId);
-            }
-            existing.setOrder(newOrder);
-        }
+        int targetOrderId = (newOrderId != null) ? newOrderId : orderId;
+        int targetCouponId = (newCouponId != null) ? newCouponId : couponId;
 
-        if (newCouponId != null) {
-            Coupon newCoupon = couponService.getById(newCouponId);
-            if (newCoupon == null) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Coupon not found with id: " + newCouponId);
-            }
-            existing.setCoupon(newCoupon);
-        }
-
-    
-        OrdersCoupons updated = service.save(existing);
+        OrdersCoupons updated = service.update(orderId, couponId, targetOrderId, targetCouponId);
         return ResponseEntity.ok(updated);
     }
 
     @GetMapping("/search/by-order")
-    public ResponseEntity<?> getByOrderId(@RequestParam int orderId) {
+    public ResponseEntity<List<OrdersCoupons>> getByOrderId(@RequestParam @Positive int orderId) {
         List<OrdersCoupons> items = service.getByOrderId(orderId);
         if (items == null || items.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No coupons found for order with id: " + orderId);
+            throw new IllegalArgumentException("No order coupons found for order with id: " + orderId);
         }
         return ResponseEntity.ok(items);
     }
 
     @GetMapping("/search/by-coupon")
-    public ResponseEntity<?> getByCouponId(@RequestParam int couponId) {
+    public ResponseEntity<List<OrdersCoupons>> getByCouponId(@RequestParam @Positive int couponId) {
         List<OrdersCoupons> items = service.getByCouponId(couponId);
         if (items == null || items.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No orders found for coupon with id: " + couponId);
+            throw new IllegalArgumentException("No order coupons found for coupon with id: " + couponId);
         }
         return ResponseEntity.ok(items);
     }

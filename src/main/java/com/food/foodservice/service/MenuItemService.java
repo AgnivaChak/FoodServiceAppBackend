@@ -2,28 +2,32 @@ package com.food.foodservice.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.MenuItem;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.MenuItemRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class MenuItemService {
 
-    @Autowired
-    private MenuItemRepository menuItemRepository;
+    
+    private final MenuItemRepository menuItemRepository;
 
     public List<MenuItem> getAllMenuItems() {
         return menuItemRepository.findAll();
     }
 
     public MenuItem getMenuItemById(int id) {
-        return menuItemRepository.findById(id).orElse(null);
+        return menuItemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("MenuItem", "id", id));
     }
 
     public List<MenuItem> getMenuItemsByName(String itemName) {
-        return menuItemRepository.findByItemName(itemName);
+        return menuItemRepository.findByItemNameContainingIgnoreCase(itemName);
     }
 
     public List<MenuItem> getMenuItemsByPriceRange(double minPrice, double maxPrice) {
@@ -44,12 +48,14 @@ public class MenuItemService {
             item.setItemName(updatedItem.getItemName());
             item.setItemDescription(updatedItem.getItemDescription());
             item.setItemPrice(updatedItem.getItemPrice());
-            item.setRestaurantId(updatedItem.getRestaurantId());
+            if (updatedItem.getRestaurantId() > 0) {
+                item.setRestaurantId(updatedItem.getRestaurantId());
+            }
             return menuItemRepository.save(item);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("MenuItem", "id", id));
     }
 
-    public void deleteMenuItem(int id) {
-        menuItemRepository.deleteById(id);
-    }
+    // public void deleteMenuItem(int id) {
+    //     menuItemRepository.deleteById(id);
+    // }
 }

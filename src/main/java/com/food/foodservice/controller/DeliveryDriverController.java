@@ -5,28 +5,35 @@ import com.food.foodservice.entity.Order;
 import com.food.foodservice.service.DeliveryDriverService;
 import com.food.foodservice.service.OrderService;
 import com.food.foodservice.util.PhoneUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.validation.annotation.Validated;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
 @RestController
+@Validated
 @RequestMapping("/drivers")
+@RequiredArgsConstructor
 public class DeliveryDriverController {
 
-    @Autowired
-    private DeliveryDriverService deliveryDriverService;
+    
+    private final DeliveryDriverService deliveryDriverService;
 
-    @Autowired
-    private OrderService orderService;
+    
+    private final OrderService orderService;
 
    
     @PostMapping
-    public ResponseEntity<?> createDriver(@RequestBody DeliveryDriver driver) {
+    public ResponseEntity<?> createDriver(@Valid @RequestBody DeliveryDriver driver) {
         if (driver != null) {
-            driver.setDriverPhone(PhoneUtils.normalizeForStorage(driver.getDriverPhone()));
+            driver.setDriverPhone(PhoneUtils.normalizePhone(driver.getDriverPhone()));
         }
         if (driver == null) {
             return ResponseEntity
@@ -61,52 +68,37 @@ public class DeliveryDriverController {
 
     
     @GetMapping("/{id}")
-    public ResponseEntity<?> getDriverById(@PathVariable int id) {
+    public ResponseEntity<DeliveryDriver> getDriverById(@PathVariable @Positive int id) {
         DeliveryDriver driver = deliveryDriverService.getDriverById(id);
-        if (driver == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Driver not found with id: " + id);
-        }
         return ResponseEntity.ok(driver);
     }
 
     
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateDriver(@PathVariable int id, @RequestBody DeliveryDriver driver) {
+    public ResponseEntity<DeliveryDriver> updateDriver(@PathVariable @Positive int id, @Valid @RequestBody DeliveryDriver driver) {
+        
+        deliveryDriverService.getDriverById(id);
+        
         if (driver != null) {
-            driver.setDriverPhone(PhoneUtils.normalizeForStorage(driver.getDriverPhone()));
+            driver.setDriverPhone(PhoneUtils.normalizePhone(driver.getDriverPhone()));
         }
         if (driver == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Driver details cannot be empty");
+            throw new IllegalArgumentException("Driver details cannot be empty");
         }
         
         if (driver.getDriverName() == null || driver.getDriverName().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Driver name is required");
+            throw new IllegalArgumentException("Driver name is required");
         }
         
         if (driver.getDriverPhone() == null || driver.getDriverPhone().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Driver phone is required");
+            throw new IllegalArgumentException("Driver phone is required");
         }
         
         if (driver.getDriverVehicle() == null || driver.getDriverVehicle().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Driver vehicle is required");
+            throw new IllegalArgumentException("Driver vehicle is required");
         }
         
         DeliveryDriver updated = deliveryDriverService.updateDriver(id, driver);
-        if (updated == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Driver not found with id: " + id);
-        }
         return ResponseEntity.ok(updated);
     }
 
@@ -114,7 +106,7 @@ public class DeliveryDriverController {
     
 
     @GetMapping("/search/by-name")
-    public ResponseEntity<?> getDriversByName(@RequestParam String name) {
+    public ResponseEntity<?> getDriversByName(@RequestParam @NotBlank String name) {
         List<DeliveryDriver> drivers = deliveryDriverService.getDriversByName(name);
         if (drivers == null || drivers.isEmpty()) {
             return ResponseEntity
@@ -126,7 +118,7 @@ public class DeliveryDriverController {
 
 
     @GetMapping("/{id}/orders")
-    public ResponseEntity<?> getDriverOrders(@PathVariable int id) {
+    public ResponseEntity<?> getDriverOrders(@PathVariable @Positive int id) {
         DeliveryDriver driver = deliveryDriverService.getDriverById(id);
         if (driver == null) {
             return ResponseEntity

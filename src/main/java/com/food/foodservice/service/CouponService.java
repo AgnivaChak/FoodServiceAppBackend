@@ -3,28 +3,33 @@ package com.food.foodservice.service;
 import java.util.List;
 import java.time.LocalDate;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.Coupon;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.CouponRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class CouponService {
 
-    @Autowired
-    private CouponRepository repo;
+    
+    private final CouponRepository repo;
 
     public List<Coupon> getAll() {
         return repo.findAll();
     }
 
     public Coupon getById(int id) {
-        return repo.findById(id).orElse(null);
+        return repo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Coupon", "id", id));
     }
     
     public Coupon getByCouponCode(String couponCode) {
-        return repo.findByCouponCode(couponCode).orElse(null);
+        return repo.findByCouponCode(couponCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Coupon", "couponCode", couponCode));
     }
     
     public List<Coupon> getActiveCoupons() {
@@ -53,10 +58,10 @@ public class CouponService {
             coupon.setDiscountAmount(updatedCoupon.getDiscountAmount());
             coupon.setExpiryDate(updatedCoupon.getExpiryDate());
             return repo.save(coupon);
-        }).orElse(null);
+        }).orElseThrow(() -> new ResourceNotFoundException("Coupon", "id", id));
     }
 
-    public void delete(int id) {
-        repo.deleteById(id);
-    }
+    // public void delete(int id) {
+    //     repo.deleteById(id);
+    // }
 }

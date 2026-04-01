@@ -2,24 +2,28 @@ package com.food.foodservice.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.DeliveryAddress;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.repository.DeliveryAddressRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class DeliveryAddressService {
 
-    @Autowired
-    private DeliveryAddressRepository repo;
+    
+    private final DeliveryAddressRepository repo;
 
     public List<DeliveryAddress> getAll() {
         return repo.findAll();
     }
 
     public DeliveryAddress getById(int id) {
-        return repo.findById(id).orElse(null);
+        return repo.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("DeliveryAddress", "id", id));
     }
 
     public List<DeliveryAddress> getByCustomerId(int customerId) {
@@ -39,6 +43,7 @@ public class DeliveryAddressService {
     }
 
     public void delete(int id) {
+        getById(id);  // Validates address exists
         repo.deleteById(id);
     }
 }
