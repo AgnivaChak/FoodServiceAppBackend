@@ -2,6 +2,9 @@ package com.food.foodservice.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,7 +18,11 @@ public class Rating {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int ratingId;
 
+    @Min(1)
+    @Max(5)
     private int rating;
+
+    @NotBlank
     private String review;
 
     @Column(name = "restaurant_id")

@@ -2,17 +2,19 @@ package com.food.foodservice.service;
 
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.MenuItem;
 import com.food.foodservice.repository.MenuItemRepository;
 
+import lombok.RequiredArgsConstructor;
+
 @Service
+@RequiredArgsConstructor
 public class MenuItemService {
 
-    @Autowired
-    private MenuItemRepository menuItemRepository;
+    
+    private final MenuItemRepository menuItemRepository;
 
     public List<MenuItem> getAllMenuItems() {
         return menuItemRepository.findAll();
@@ -23,11 +25,19 @@ public class MenuItemService {
     }
 
     public List<MenuItem> getMenuItemsByName(String itemName) {
-        return menuItemRepository.findByItemName(itemName);
+        return menuItemRepository.findByItemNameContainingIgnoreCase(itemName);
     }
 
     public List<MenuItem> getMenuItemsByPriceRange(double minPrice, double maxPrice) {
         return menuItemRepository.findByItemPriceBetween(minPrice, maxPrice);
+    }
+
+    public List<MenuItem> getMenuItemsByRestaurantAndName(int restaurantId, String name) {
+        return menuItemRepository.findByRestaurantIdAndItemNameContainingIgnoreCase(restaurantId, name);
+    }
+
+    public List<MenuItem> getMenuItemsByRestaurantAndPriceRange(int restaurantId, double minPrice, double maxPrice) {
+        return menuItemRepository.findByRestaurantIdAndItemPriceBetween(restaurantId, minPrice, maxPrice);
     }
 
     
@@ -44,12 +54,14 @@ public class MenuItemService {
             item.setItemName(updatedItem.getItemName());
             item.setItemDescription(updatedItem.getItemDescription());
             item.setItemPrice(updatedItem.getItemPrice());
-            item.setRestaurantId(updatedItem.getRestaurantId());
+            if (updatedItem.getRestaurantId() > 0) {
+                item.setRestaurantId(updatedItem.getRestaurantId());
+            }
             return menuItemRepository.save(item);
         }).orElse(null);
     }
 
-    public void deleteMenuItem(int id) {
-        menuItemRepository.deleteById(id);
-    }
+    // public void deleteMenuItem(int id) {
+    //     menuItemRepository.deleteById(id);
+    // }
 }
