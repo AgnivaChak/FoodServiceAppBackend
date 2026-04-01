@@ -2,19 +2,17 @@ package com.food.foodservice.service;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.food.foodservice.entity.OrderItem;
 import com.food.foodservice.repository.OrderItemRepository;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 public class OrderItemService {
 
-    
-    private final OrderItemRepository repository;
+    @Autowired
+    private OrderItemRepository repository;
 
     public List<OrderItem> getAll() {
         return repository.findAll();
@@ -45,7 +43,7 @@ public class OrderItemService {
         }).orElse(null);
     }
 
-    // public void delete(int id) {
-    //     repository.deleteById(id);
-    // }
+    public void delete(int id) {
+        repository.deleteById(id);
+    }
 }
