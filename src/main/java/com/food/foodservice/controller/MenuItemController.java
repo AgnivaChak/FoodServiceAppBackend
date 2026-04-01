@@ -1,10 +1,12 @@
 package com.food.foodservice.controller;
 
 import com.food.foodservice.entity.MenuItem;
-import com.food.foodservice.entity.Restaurant;
+
 import com.food.foodservice.service.MenuItemService;
 import com.food.foodservice.service.RestaurantService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,161 +14,91 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/restaurants/{restaurantId}/menu")
+@RequestMapping("/menu-items")
+@RequiredArgsConstructor
 public class MenuItemController {
 
-    @Autowired
-    private MenuItemService menuItemService;
+    
+    private final MenuItemService menuItemService;
 
-    @Autowired
-    private RestaurantService restaurantService;
-
+    
+    private final RestaurantService restaurantService;
 
     @GetMapping
-    public ResponseEntity<?> getMenuItemsByRestaurant(@PathVariable int restaurantId) {
-        Restaurant restaurant = restaurantService.getRestaurantById(restaurantId);
-        if (restaurant == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Restaurant not found with id: " + restaurantId);
-        }
-        
-        List<MenuItem> menuItems = menuItemService.getMenuItemsByRestaurantId(restaurantId);
-        if (menuItems == null || menuItems.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No menu items found for restaurant with id: " + restaurantId);
-        }
-        return ResponseEntity.ok(menuItems);
+    public ResponseEntity<List<MenuItem>> getAllMenuItems() {
+        return ResponseEntity.ok(menuItemService.getAllMenuItems());
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<?> getMenuItemById(@PathVariable int id) {
+        MenuItem item = menuItemService.getMenuItemById(id);
+
+        if (item == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Menu item not found with id: " + id);
+        }
+
+        return ResponseEntity.ok(item);
+    }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<MenuItem>> getMenuItemsByName(@RequestParam String name) {
+        return ResponseEntity.ok(menuItemService.getMenuItemsByName(name));
+    }
+
+    @GetMapping("/price-range")
+    public ResponseEntity<List<MenuItem>> getMenuItemsByPriceRange(
+            @RequestParam double min,
+            @RequestParam double max) {
+
+        return ResponseEntity.ok(
+                menuItemService.getMenuItemsByPriceRange(min, max)
+        );
+    }
+
+    @GetMapping("/restaurant/{restaurantId}")
+    public ResponseEntity<?> getMenuItemsByRestaurant(@PathVariable int restaurantId) {
+
+        if (restaurantService.getRestaurantById(restaurantId) == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Restaurant not found with id: " + restaurantId);
+        }
+
+        return ResponseEntity.ok(
+                menuItemService.getMenuItemsByRestaurantId(restaurantId)
+        );
+    }
 
     @PostMapping
-    public ResponseEntity<?> addMenuItem(@PathVariable int restaurantId, @RequestBody MenuItem menuItem) {
-        Restaurant restaurant = restaurantService.getRestaurantById(restaurantId);
-        if (restaurant == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Restaurant not found with id: " + restaurantId);
-        }
-        
+    public ResponseEntity<?> addMenuItem(@Valid @RequestBody MenuItem menuItem) {
+
         if (menuItem == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Menu item details cannot be empty");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid menu item data");
         }
-        
-        if (menuItem.getItemName() == null || menuItem.getItemName().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Item name is required");
+
+        if (restaurantService.getRestaurantById(menuItem.getRestaurantId()) == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Restaurant not found");
         }
-        
-        if (menuItem.getItemPrice() <= 0) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Item price must be greater than 0");
-        }
-        
-        menuItem.setRestaurantId(restaurantId);
-        
+
         MenuItem created = menuItemService.addMenuItem(menuItem);
-        return ResponseEntity
-            .status(HttpStatus.CREATED)
-            .body(created);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @GetMapping("/{itemId}")
-    public ResponseEntity<?> getMenuItemById(@PathVariable int restaurantId, @PathVariable int itemId) {
-        Restaurant restaurant = restaurantService.getRestaurantById(restaurantId);
-        if (restaurant == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Restaurant not found with id: " + restaurantId);
-        }
-        
-        MenuItem menuItem = menuItemService.getMenuItemById(itemId);
-        if (menuItem == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Menu item not found with id: " + itemId);
-        }
-        
-        if (menuItem.getRestaurantId() != restaurantId) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Menu item does not belong to this restaurant");
-        }
-        
-        return ResponseEntity.ok(menuItem);
-    }
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateMenuItem(@PathVariable int id, @Valid @RequestBody MenuItem menuItem) {
 
+        MenuItem existing = menuItemService.getMenuItemById(id);
 
-    @PutMapping("/{itemId}")
-    public ResponseEntity<?> updateMenuItem(@PathVariable int restaurantId, 
-                                           @PathVariable int itemId, 
-                                           @RequestBody MenuItem menuItem) {
-        Restaurant restaurant = restaurantService.getRestaurantById(restaurantId);
-        if (restaurant == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Restaurant not found with id: " + restaurantId);
-        }
-        
-        MenuItem existing = menuItemService.getMenuItemById(itemId);
         if (existing == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Menu item not found with id: " + itemId);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Menu item not found with id: " + id);
         }
-        
-        if (existing.getRestaurantId() != restaurantId) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Menu item does not belong to this restaurant");
-        }
-        
-        if (menuItem == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Menu item details cannot be empty");
-        }
-        
-        menuItem.setRestaurantId(restaurantId);
-        
-        MenuItem updated = menuItemService.updateMenuItem(itemId, menuItem);
-        if (updated == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Menu item not found with id: " + itemId);
-        }
+
+        menuItem.setRestaurantId(existing.getRestaurantId());
+
+        MenuItem updated = menuItemService.updateMenuItem(id, menuItem);
         return ResponseEntity.ok(updated);
-    }
-
-
-    @DeleteMapping("/{itemId}")
-    public ResponseEntity<?> deleteMenuItem(@PathVariable int restaurantId, @PathVariable int itemId) {
-        Restaurant restaurant = restaurantService.getRestaurantById(restaurantId);
-        if (restaurant == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Restaurant not found with id: " + restaurantId);
-        }
-        
-        MenuItem existing = menuItemService.getMenuItemById(itemId);
-        if (existing == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Menu item not found with id: " + itemId);
-        }
-        
-        if (existing.getRestaurantId() != restaurantId) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Menu item does not belong to this restaurant");
-        }
-        
-        menuItemService.deleteMenuItem(itemId);
-        return ResponseEntity.ok("Menu item deleted successfully");
     }
 }
