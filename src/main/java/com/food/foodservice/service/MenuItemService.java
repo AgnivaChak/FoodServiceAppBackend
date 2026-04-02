@@ -1,5 +1,5 @@
 package com.food.foodservice.service;
-
+//Update version 2/4
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -32,14 +32,6 @@ public class MenuItemService {
 
     public List<MenuItem> getMenuItemsByPriceRange(double minPrice, double maxPrice) {
         return menuItemRepository.findByItemPriceBetween(minPrice, maxPrice);
-    }
-
-    public List<MenuItem> getMenuItemsByRestaurantAndName(int restaurantId, String name) {
-        return menuItemRepository.findByRestaurantIdAndItemNameContainingIgnoreCase(restaurantId, name);
-    }
-
-    public List<MenuItem> getMenuItemsByRestaurantAndPriceRange(int restaurantId, double minPrice, double maxPrice) {
-        return menuItemRepository.findByRestaurantIdAndItemPriceBetween(restaurantId, minPrice, maxPrice);
     }
 
     
