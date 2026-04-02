@@ -42,7 +42,8 @@ public class DeliveryAddressService {
         return repo.save(address);
     }
 
-    // public void delete(int id) {
-    //     repo.deleteById(id);
-    // }
+    public void delete(int id) {
+        getById(id);
+        repo.deleteById(id);
+    }
 }
