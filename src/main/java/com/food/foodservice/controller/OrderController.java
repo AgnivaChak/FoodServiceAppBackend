@@ -6,6 +6,7 @@ import com.food.foodservice.service.OrderService;
 import com.food.foodservice.service.DeliveryDriverService;
 import com.food.foodservice.service.CustomerService;
 import com.food.foodservice.service.RestaurantService;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -50,7 +51,6 @@ public class OrderController {
             throw new IllegalArgumentException("Restaurant is required for the order");
         }
 
-        
         customerService.getCustomerById(order.getCustomer().getCustomerId());
         restaurantService.getRestaurantById(order.getRestaurant().getRestaurantId());
         
@@ -92,7 +92,6 @@ public class OrderController {
             throw new IllegalArgumentException("Order status is required");
         }
 
-        
         orderService.getOrderById(id);
         customerService.getCustomerById(order.getCustomer().getCustomerId());
         restaurantService.getRestaurantById(order.getRestaurant().getRestaurantId());
@@ -106,9 +105,7 @@ public class OrderController {
     public ResponseEntity<?> getOrdersByStatus(@RequestParam @NotBlank String status) {
         List<Order> orders = orderService.getOrdersByStatus(status);
         if (orders == null || orders.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No orders found with status: " + status);
+            throw new ResourceNotFoundException("Orders", "status", status);
         }
         return ResponseEntity.ok(orders);
     }
@@ -117,9 +114,7 @@ public class OrderController {
     public ResponseEntity<?> getOrdersByCustomer(@RequestParam @Positive int customerId) {
         List<Order> orders = orderService.getOrdersByCustomerId(customerId);
         if (orders == null || orders.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No orders found for customer with id: " + customerId);
+            throw new ResourceNotFoundException("Orders", "customerId", customerId);
         }
         return ResponseEntity.ok(orders);
     }
@@ -128,9 +123,7 @@ public class OrderController {
     public ResponseEntity<?> getOrdersByRestaurant(@RequestParam @Positive int restaurantId) {
         List<Order> orders = orderService.getOrdersByRestaurantId(restaurantId);
         if (orders == null || orders.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No orders found for restaurant with id: " + restaurantId);
+            throw new ResourceNotFoundException("Orders", "restaurantId", restaurantId);
         }
         return ResponseEntity.ok(orders);
     }
@@ -139,9 +132,7 @@ public class OrderController {
     public ResponseEntity<?> getOrdersByDriver(@RequestParam @Positive int driverId) {
         List<Order> orders = orderService.getOrdersByDriverId(driverId);
         if (orders == null || orders.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No orders found for driver with id: " + driverId);
+            throw new ResourceNotFoundException("Orders", "driverId", driverId);
         }
         return ResponseEntity.ok(orders);
     }
@@ -149,40 +140,25 @@ public class OrderController {
 
     @PutMapping("/{id}/status")
     public ResponseEntity<?> updateOrderStatus(@PathVariable @Positive int id, @RequestBody Map<String, String> statusMap) {
-        
-        Order existing = orderService.getOrderById(id);
-        if (existing == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order not found with id: " + id);
-        }
-        
         String status = statusMap.get("status");
         if (status == null || status.trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Status cannot be empty");
+            throw new IllegalArgumentException("Status cannot be empty");
         }
         
         Order updated = orderService.updateStatus(id, status);
         return ResponseEntity.ok(updated);
     }
 
-        @PutMapping("/{orderId}/assignDriver/{driverId}")
-        public ResponseEntity<?> assignDriverToOrder(@PathVariable @Positive int orderId, @PathVariable @Positive int driverId) {
-        
+    @PutMapping("/{orderId}/assignDriver/{driverId}")
+    public ResponseEntity<?> assignDriverToOrder(@PathVariable @Positive int orderId, @PathVariable @Positive int driverId) {
         Order order = orderService.getOrderById(orderId);
         if (order == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order not found with id: " + orderId);
+            throw new ResourceNotFoundException("Order", "id", orderId);
         }
         
         DeliveryDriver driver = deliveryDriverService.getDriverById(driverId);
         if (driver == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Driver not found with id: " + driverId);
+            throw new ResourceNotFoundException("DeliveryDriver", "id", driverId);
         }
         
         Order updated = orderService.assignDriver(orderId, driver);
