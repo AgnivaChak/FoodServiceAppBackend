@@ -10,8 +10,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
+
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
@@ -29,8 +30,7 @@ public class DeliveryAddressController {
 
     
     @PostMapping("/customers/{customerId}/addresses")
-    public ResponseEntity<?> addAddress(@PathVariable @Positive int customerId, @Valid @RequestBody DeliveryAddress address) {
-        
+    public ResponseEntity<DeliveryAddress> addAddress(@PathVariable @Positive int customerId, @Valid @RequestBody DeliveryAddress address) {
         Customer customer = customerService.getCustomerById(customerId);
         
         if (address == null) {
@@ -44,29 +44,21 @@ public class DeliveryAddressController {
 
     
     @GetMapping("/customers/{customerId}/addresses")
-    public ResponseEntity<?> getAddressesByCustomer(@PathVariable @Positive int customerId) {
-        
-        Customer customer = customerService.getCustomerById(customerId);
-        if (customer == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Customer not found with id: " + customerId);
-        }
-        
+    public ResponseEntity<List<DeliveryAddress>> getAddressesByCustomer(@PathVariable @Positive int customerId) {
+        customerService.getCustomerById(customerId);
         List<DeliveryAddress> addresses = deliveryAddressService.getByCustomerId(customerId);
         return ResponseEntity.ok(addresses);
     }
 
     
     @GetMapping("/addresses/{id}")
-    public ResponseEntity<?> getAddressById(@PathVariable @Positive int id) {
+    public ResponseEntity<DeliveryAddress> getAddressById(@PathVariable @Positive int id) {
         DeliveryAddress address = deliveryAddressService.getById(id);
         return ResponseEntity.ok(address);
     }
 
     @PutMapping("/addresses/{id}")
-    public ResponseEntity<?> updateAddress(@PathVariable @Positive int id, @Valid @RequestBody DeliveryAddress address) {
-        
+    public ResponseEntity<DeliveryAddress> updateAddress(@PathVariable @Positive int id, @Valid @RequestBody DeliveryAddress address) {
         DeliveryAddress existing = deliveryAddressService.getById(id);
         
         if (address == null) {
@@ -102,7 +94,7 @@ public class DeliveryAddressController {
     }
 
     @GetMapping("/addresses/search/by-city")
-    public ResponseEntity<?> getAddressesByCity(@RequestParam @NotBlank String city) {
+    public ResponseEntity<List<DeliveryAddress>> getAddressesByCity(@RequestParam @NotBlank String city) {
         List<DeliveryAddress> addresses = deliveryAddressService.getByCity(city);
         if (addresses == null || addresses.isEmpty()) {
             throw new IllegalArgumentException("No addresses found in city: " + city);
@@ -111,7 +103,7 @@ public class DeliveryAddressController {
     }
 
     @GetMapping("/addresses/search/by-state")
-    public ResponseEntity<?> getAddressesByState(@RequestParam @NotBlank String state) {
+    public ResponseEntity<List<DeliveryAddress>> getAddressesByState(@RequestParam @NotBlank String state) {
         List<DeliveryAddress> addresses = deliveryAddressService.getByState(state);
         if (addresses == null || addresses.isEmpty()) {
             throw new IllegalArgumentException("No addresses found in state: " + state);
