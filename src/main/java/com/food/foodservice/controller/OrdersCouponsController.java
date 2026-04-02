@@ -3,7 +3,6 @@ package com.food.foodservice.controller;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.validation.annotation.Validated;
@@ -35,22 +34,30 @@ public class OrdersCouponsController {
 
     @PostMapping
     public OrdersCoupons create(@Valid @RequestBody OrdersCoupons obj) {
+        if (obj == null) {
+            throw new IllegalArgumentException("OrdersCoupons details cannot be empty");
+        }
+        
+        if (obj.getOrder() != null && obj.getOrder().getOrderId() > 0) {
+            
+        }
+        if (obj.getCoupon() != null && obj.getCoupon().getCouponId() > 0) {
+            
+        }
         return service.save(obj);
     }
 
     @GetMapping("/{orderId}/{couponId}")
-    public ResponseEntity<?> getByCompositeKey(@PathVariable @Positive int orderId, @PathVariable @Positive int couponId) {
+    public ResponseEntity<OrdersCoupons> getByCompositeKey(@PathVariable @Positive int orderId, @PathVariable @Positive int couponId) {
         OrdersCoupons oc = service.getById(orderId, couponId);
         return ResponseEntity.ok(oc);
     }
 
-    
-
-        @PutMapping("/{orderId}/{couponId}")
-        public ResponseEntity<?> updateOrdersCoupons(
-            @PathVariable @Positive int orderId,
-            @PathVariable @Positive int couponId,
-            @RequestBody Map<String, Integer> updateMap) {
+    @PutMapping("/{orderId}/{couponId}")
+    public ResponseEntity<OrdersCoupons> updateOrdersCoupons(
+        @PathVariable @Positive int orderId,
+        @PathVariable @Positive int couponId,
+        @RequestBody Map<String, Integer> updateMap) {
 
        
         service.getById(orderId, couponId);
@@ -66,20 +73,15 @@ public class OrdersCouponsController {
             throw new IllegalArgumentException("Provide newOrderId or newCouponId to update");
         }
 
-        
         int targetOrderId = (newOrderId != null) ? newOrderId : orderId;
         int targetCouponId = (newCouponId != null) ? newCouponId : couponId;
 
-        
         OrdersCoupons updated = service.update(orderId, couponId, targetOrderId, targetCouponId);
-        if (updated == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Failed to update OrdersCoupons with provided ids");
-        }
         return ResponseEntity.ok(updated);
     }
 
     @GetMapping("/search/by-order")
-    public ResponseEntity<?> getByOrderId(@RequestParam @Positive int orderId) {
+    public ResponseEntity<List<OrdersCoupons>> getByOrderId(@RequestParam @Positive int orderId) {
         List<OrdersCoupons> items = service.getByOrderId(orderId);
         if (items == null || items.isEmpty()) {
             throw new IllegalArgumentException("No order coupons found for order with id: " + orderId);
@@ -88,7 +90,7 @@ public class OrdersCouponsController {
     }
 
     @GetMapping("/search/by-coupon")
-    public ResponseEntity<?> getByCouponId(@RequestParam @Positive int couponId) {
+    public ResponseEntity<List<OrdersCoupons>> getByCouponId(@RequestParam @Positive int couponId) {
         List<OrdersCoupons> items = service.getByCouponId(couponId);
         if (items == null || items.isEmpty()) {
             throw new IllegalArgumentException("No order coupons found for coupon with id: " + couponId);
