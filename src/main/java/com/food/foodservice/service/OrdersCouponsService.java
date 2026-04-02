@@ -89,5 +89,10 @@ public class OrdersCouponsService {
         return saved;
     }
 
-
+    // public void delete(int orderId, int couponId) {
+    //     OrdersCouponsId id = new OrdersCouponsId();
+    //     id.setOrderId(orderId);
+    //     id.setCouponId(couponId);
+    //     repo.deleteById(id);
+    // }
 }
