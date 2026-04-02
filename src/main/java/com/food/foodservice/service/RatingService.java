@@ -1,5 +1,5 @@
 package com.food.foodservice.service;
-
+//Update version 2/4
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -24,7 +24,7 @@ public class RatingService {
     public Rating getById(int id) {
         return repo.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Rating", "id", id));
-    }
+    }           
 
     public Rating getByOrderId(int orderId) {
         return repo.findByOrderId(orderId)
@@ -32,7 +32,7 @@ public class RatingService {
     }
 
     public List<Rating> getRatingsByRestaurantId(int restaurantId) {
-        return repo.findByRestaurant_RestaurantId(restaurantId);
+        return repo.findByRestaurantId(restaurantId); 
     }
 
     public List<Rating> getRatingsByCustomerId(int customerId) {
