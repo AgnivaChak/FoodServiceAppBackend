@@ -1,109 +1,82 @@
 package com.food.foodservice.service;
-//Update version 2/4
+
 import java.util.List;
+import java.time.LocalDateTime;
 
 import org.springframework.stereotype.Service;
 
-import com.food.foodservice.entity.Restaurant;
-import com.food.foodservice.repository.RestaurantRepository;
+import com.food.foodservice.entity.Order;
+import com.food.foodservice.exception.ResourceNotFoundException;
+import com.food.foodservice.repository.OrderRepository;
 
 import lombok.RequiredArgsConstructor;
 
-import com.food.foodservice.entity.MenuItem;
-import com.food.foodservice.entity.Rating;
-import com.food.foodservice.exception.ResourceNotFoundException;
-import com.food.foodservice.repository.MenuItemRepository;
-import com.food.foodservice.repository.RatingRepository;
-import com.food.foodservice.repository.OrderRepository;
-import com.food.foodservice.repository.DeliveryAddressRepository;
-import com.food.foodservice.entity.Order;
-import com.food.foodservice.entity.DeliveryAddress;
-import java.util.Set;
-import java.util.HashSet;
-import java.util.ArrayList;
 @Service
 @RequiredArgsConstructor
-public class RestaurantService {
+public class OrderService {
 
     
-    private final RestaurantRepository restaurantRepository;
-    
-    
-    private final MenuItemRepository menuItemRepository;
+    private final OrderRepository repository;
 
-    
-    private final RatingRepository ratingRepository;
-    
-    
-    private final OrderRepository orderRepository;
-
-    
-    private final DeliveryAddressRepository deliveryAddressRepository;
-    
-    public List<Restaurant> getAllRestaurants() {
-        return restaurantRepository.findAll();
+    public List<Order> getAllOrders() {
+        return repository.findAll();
     }
 
-    
-    public Restaurant getRestaurantById(int id) {
-        return restaurantRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Restaurant", "id", id));
+    public Order getOrderById(int id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", id));
     }
 
-    public List<Restaurant> getRestaurantsByName(String restaurantName) {
-        return restaurantRepository.findByRestaurantName(restaurantName);
-    }
-    
-    public Restaurant addRestaurant(Restaurant restaurant) {
-        return restaurantRepository.save(restaurant);
+    public List<Order> getOrdersByCustomerId(int customerId) {
+        return repository.findByCustomer_CustomerId(customerId);
     }
 
-    
-    public Restaurant updateRestaurant(int id, Restaurant updatedRestaurant) {
-        return restaurantRepository.findById(id).map(restaurant -> {
-            restaurant.setRestaurantName(updatedRestaurant.getRestaurantName());
-            restaurant.setRestaurantAddress(updatedRestaurant.getRestaurantAddress());
-            restaurant.setRestaurantPhone(updatedRestaurant.getRestaurantPhone());
-            return restaurantRepository.save(restaurant);
-        }).orElseThrow(() -> new ResourceNotFoundException("Restaurant", "id", id));
+    public List<Order> getOrdersByRestaurantId(int restaurantId) {
+        return repository.findByRestaurant_RestaurantId(restaurantId);
     }
 
-    
-    public void deleteRestaurant(int id) {
-        restaurantRepository.deleteById(id);
-    }
-    
-    public List<MenuItem> getMenuByRestaurant(int restaurantId) {
-        return menuItemRepository.findByRestaurantId(restaurantId);
-    }
-    
-    
-    public List<Rating> getReviewsByRestaurant(int restaurantId) {
-        return ratingRepository.findByRestaurantId(restaurantId);
+    public List<Order> getOrdersByDriverId(int driverId) {
+        return repository.findByDeliveryDriver_DriverId(driverId);
     }
 
-   
-    public List<DeliveryAddress> getDeliveryAreasByRestaurant(int restaurantId) {
-        List<Order> orders = orderRepository.findByRestaurant_RestaurantId(restaurantId);
-        Set<Integer> customerIds = new HashSet<>();
-        for (Order o : orders) {
-            if (o.getCustomer() != null) customerIds.add(o.getCustomer().getCustomerId());
-        }
+    public List<Order> getOrdersByStatus(String orderStatus) {
+        return repository.findByOrderStatus(orderStatus);
+    }
 
-        List<DeliveryAddress> result = new ArrayList<>();
-        Set<Integer> seenAddressIds = new HashSet<>();
-        for (Integer cid : customerIds) {
-            List<DeliveryAddress> addrs = deliveryAddressRepository.findByCustomer_CustomerId(cid);
-            if (addrs != null) {
-                for (DeliveryAddress a : addrs) {
-                    if (a != null && !seenAddressIds.contains(a.getAddressId())) {
-                        seenAddressIds.add(a.getAddressId());
-                        result.add(a);
-                    }
-                }
+    public Order addOrder(Order order) {
+        return repository.save(order);
+    }
+
+    public Order updateOrder(int id, Order updatedOrder) {
+        return repository.findById(id).map(order -> {
+            if (updatedOrder.getOrderDate() == null) {
+                order.setOrderDate(LocalDateTime.now());
+            } else {
+                order.setOrderDate(updatedOrder.getOrderDate());
             }
-        }
-
-        return result;
+            order.setOrderStatus(updatedOrder.getOrderStatus());
+            order.setCustomer(updatedOrder.getCustomer());
+            order.setRestaurant(updatedOrder.getRestaurant());
+            order.setDeliveryDriver(updatedOrder.getDeliveryDriver());
+            return repository.save(order);
+        }).orElseThrow(() -> new ResourceNotFoundException("Order", "id", id));
     }
+
+    public Order assignDriver(int orderId, com.food.foodservice.entity.DeliveryDriver driver) {
+        return repository.findById(orderId).map(order -> {
+            order.setDeliveryDriver(driver);
+            return repository.save(order);
+        }).orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+    }
+
+    public Order updateStatus(int orderId, String status) {
+        return repository.findById(orderId).map(order -> {
+            order.setOrderStatus(status);
+            return repository.save(order);
+        }).orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+    }
+
+    // public void deleteOrder(int id) {
+    //     repository.deleteById(id);
+    // }
 }
