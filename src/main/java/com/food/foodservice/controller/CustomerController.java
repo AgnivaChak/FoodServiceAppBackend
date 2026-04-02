@@ -71,36 +71,13 @@ public class CustomerController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getCustomerById(@PathVariable @Positive int id) {
+    public ResponseEntity<Customer> getCustomerById(@PathVariable @Positive int id) {
         Customer customer = customerService.getCustomerById(id);
         return ResponseEntity.ok(customer);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateCustomer(@PathVariable @Positive int id, @Valid @RequestBody Customer customer) {
-     
-        if (customer != null) {
-            customer.setCustomerPhone(PhoneUtils.normalizePhone(customer.getCustomerPhone()));
-        }
-        if (customer == null) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Customer details cannot be empty");
-        }
-        
-        
-        if (customer.getCustomerName() == null || customer.getCustomerName().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Customer name is required and cannot be empty");
-        }
-        
-        
-        if (customer.getCustomerEmail() == null || customer.getCustomerEmail().trim().isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Customer email is required and cannot be empty");
-        }
+    public ResponseEntity<Customer> updateCustomer(@PathVariable @Positive int id, @Valid @RequestBody Customer customer) {
         
         customerService.getCustomerById(id);
         
@@ -127,27 +104,15 @@ public class CustomerController {
     
 
     @GetMapping("/{id}/orders")
-    public ResponseEntity<?> getCustomerOrders(@PathVariable @Positive int id) {
-        Customer customer = customerService.getCustomerById(id);
-        if (customer == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Customer not found with id: " + id);
-        }
-        
+    public ResponseEntity<List<Order>> getCustomerOrders(@PathVariable @Positive int id) {
+        customerService.getCustomerById(id); 
         List<Order> orders = orderService.getOrdersByCustomerId(id);
         return ResponseEntity.ok(orders);
     }
 
     @GetMapping("/{id}/reviews")
-    public ResponseEntity<?> getCustomerReviews(@PathVariable @Positive int id) {
-        Customer customer = customerService.getCustomerById(id);
-        if (customer == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Customer not found with id: " + id);
-        }
-        
+    public ResponseEntity<List<Rating>> getCustomerReviews(@PathVariable @Positive int id) {
+        customerService.getCustomerById(id);
         List<Rating> reviews = ratingService.getRatingsByCustomerId(id);
         return ResponseEntity.ok(reviews);
     }
