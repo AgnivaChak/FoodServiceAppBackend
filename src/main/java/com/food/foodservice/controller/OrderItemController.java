@@ -39,7 +39,7 @@ public class OrderItemController {
             throw new IllegalArgumentException("Order item details cannot be empty");
         }
         
-        menuItemService.getMenuItemById(orderItem.getMenuItem().getItemId());  // Validates menu item exists
+        menuItemService.getMenuItemById(orderItem.getMenuItem().getItemId()); 
         
         if (orderItem.getQuantity() <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");
@@ -52,7 +52,7 @@ public class OrderItemController {
 
     @GetMapping("/orders/{orderId}/items")
     public ResponseEntity<List<OrderItem>> getOrderItems(@PathVariable @Positive int orderId) {
-        orderService.getOrderById(orderId);  // Validates order exists
+        orderService.getOrderById(orderId);
         List<OrderItem> items = orderItemService.getByOrderId(orderId);
         return ResponseEntity.ok(items);
     }
