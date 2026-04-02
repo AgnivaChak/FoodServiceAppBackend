@@ -30,7 +30,7 @@ class MenuItemServiceTest {
         MenuItem m = TestDataFactory.menuItem();
         when(repository.save(any())).thenReturn(m);
         MenuItem saved = service.addMenuItem(m);
-        assertThat(saved).isNotNull();
+        assertThat(saved).isEqualTo(m);
     }
 
     @Test
