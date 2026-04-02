@@ -1,10 +1,12 @@
 package com.food.foodservice.controller;
-
+//update version 2/4
 import com.food.foodservice.entity.Rating;
+import com.food.foodservice.exception.ResourceNotFoundException;
 import com.food.foodservice.entity.Order;
 
 import com.food.foodservice.service.RatingService;
 import com.food.foodservice.service.OrderService;
+import com.food.foodservice.service.RestaurantService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,42 +31,30 @@ public class RatingController {
     
     private final OrderService orderService;
 
+    
+    private final RestaurantService restaurantService;
+
 
     @PostMapping
-    public ResponseEntity<?> createRating(@Valid @RequestBody Rating rating) {
-        if (rating == null) {
-            throw new IllegalArgumentException("Rating details cannot be empty");
-        }
-        
-        Order order = orderService.getOrderById(rating.getOrderId());
-        if (order == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order not found with id: " + rating.getOrderId());
-        }
-        
-        if (rating.getRating() < 1 || rating.getRating() > 5) {
-            throw new IllegalArgumentException("Rating must be between 1 and 5");
-        }
-        
-        if (rating.getReview() == null || rating.getReview().trim().isEmpty()) {
-            throw new IllegalArgumentException("Review text is required");
-        }
-        
+    public ResponseEntity<Rating> createRating(@Valid @RequestBody Rating rating) {
 
-        
-        if (rating.getRestaurantId() > 0) {
-            restaurantService.getRestaurantById(rating.getRestaurantId());  
-        } else {
-            
-            if (order.getRestaurant() != null) {
-                rating.setRestaurantId(order.getRestaurant().getRestaurantId());
-            } else {
-                throw new IllegalArgumentException("Restaurant ID is required");
-            }
+        Order order = orderService.getOrderById(rating.getOrderId());
+
+        restaurantService.getRestaurantById(rating.getRestaurantId());
+
+        if (order.getRestaurant() == null) {
+            throw new ResourceNotFoundException("Order is not linked to any restaurant");
         }
-        
+
+        int orderRestaurantId = order.getRestaurant().getRestaurantId();
+   
+        if (rating.getRestaurantId() != orderRestaurantId) {
+            throw new IllegalArgumentException(
+                "Restaurant ID does not match the restaurant of the given order"
+            );
+        }  
         Rating created = ratingService.save(rating);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -77,65 +67,55 @@ public class RatingController {
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getRatingById(@PathVariable @Positive int id) {
+    public ResponseEntity<Rating> getRatingById(@PathVariable @Positive int id) {
         Rating rating = ratingService.getById(id);
         return ResponseEntity.ok(rating);
     }
 
 
     @GetMapping("/orders/{orderId}/rating")
-    public ResponseEntity<?> getRatingByOrderId(@PathVariable @Positive int orderId) {
-        Order order = orderService.getOrderById(orderId);
-        if (order == null) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Order not found with id: " + orderId);
-        }
-        
+    public ResponseEntity<Rating> getRatingByOrderId(@PathVariable @Positive int orderId) {
+        orderService.getOrderById(orderId);  
         Rating rating = ratingService.getByOrderId(orderId);
         return ResponseEntity.ok(rating);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<?> updateRating(@PathVariable @Positive int id, @Valid @RequestBody Rating rating) {
-        Rating existing = ratingService.getById(id);
-        
-        if (rating == null) {
-            throw new IllegalArgumentException("Rating details cannot be empty");
+    public ResponseEntity<Rating> updateRating(@PathVariable @Positive int id, @Valid @RequestBody Rating rating) {
+        Order order = orderService.getOrderById(rating.getOrderId());
+
+        restaurantService.getRestaurantById(rating.getRestaurantId());
+
+        if (order.getRestaurant() == null) {
+            throw new ResourceNotFoundException("Order is not linked to any restaurant");
         }
-        
-        if (rating.getRating() < 1 || rating.getRating() > 5) {
-            return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body("Rating must be between 1 and 5");
+
+        int orderRestaurantId = order.getRestaurant().getRestaurantId();
+   
+        if (rating.getRestaurantId() != orderRestaurantId) {
+            throw new IllegalArgumentException(
+                "Restaurant ID does not match the restaurant of the given order"
+            );
         }
-        
-        existing.setRating(rating.getRating());
-        existing.setReview(rating.getReview());
-        
-        Rating updated = ratingService.save(existing);
+        Rating updated = ratingService.updateRating(id, rating);
         return ResponseEntity.ok(updated);
     }
 
 
     @GetMapping("/search/by-restaurant")
-    public ResponseEntity<?> getRatingsByRestaurant(@RequestParam @Positive int restaurantId) {
+    public ResponseEntity<List<Rating>> getRatingsByRestaurant(@RequestParam @Positive int restaurantId) {
         List<Rating> ratings = ratingService.getRatingsByRestaurantId(restaurantId);
-        if (ratings == null || ratings.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No ratings found for restaurant with id: " + restaurantId);
+        if (ratings.isEmpty()) {
+            throw new ResourceNotFoundException("No ratings found for restaurant with id: " + restaurantId);    
         }
         return ResponseEntity.ok(ratings);
     }
 
     @GetMapping("/search/by-customer")
-    public ResponseEntity<?> getRatingsByCustomer(@RequestParam @Positive int customerId) {
+    public ResponseEntity<List<Rating>> getRatingsByCustomer(@RequestParam @Positive int customerId) {
         List<Rating> ratings = ratingService.getRatingsByCustomerId(customerId);
-        if (ratings == null || ratings.isEmpty()) {
-            return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("No ratings found for customer with id: " + customerId);
+        if (ratings.isEmpty()) {
+            throw new ResourceNotFoundException("No ratings found for customer with id: " + customerId);
         }
         return ResponseEntity.ok(ratings);
     }
