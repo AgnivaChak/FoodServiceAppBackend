@@ -13,6 +13,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -21,12 +22,20 @@ class OrdersCouponsServiceTest {
     @Mock
     private OrdersCouponsRepository repository;
 
+    @Mock
+    private OrderService orderService;
+
+    @Mock
+    private CouponService couponService;
+
     @InjectMocks
     private OrdersCouponsService service;
 
     @Test
     void create() {
         OrdersCoupons oc = TestDataFactory.ordersCoupons();
+        when(orderService.getOrderById(anyInt())).thenReturn(oc.getOrder());
+        when(couponService.getById(anyInt())).thenReturn(oc.getCoupon());
         when(repository.save(any())).thenReturn(oc);
         OrdersCoupons saved = service.save(oc);
         assertThat(saved).isNotNull();

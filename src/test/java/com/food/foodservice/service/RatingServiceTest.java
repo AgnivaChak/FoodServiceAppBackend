@@ -27,6 +27,7 @@ class RatingServiceTest {
     @Test
     void saveRating() {
         Rating r = TestDataFactory.rating();
+        when(repository.findByOrderId(r.getOrderId())).thenReturn(Optional.empty());
         when(repository.save(any())).thenReturn(r);
         Rating saved = service.save(r);
         assertThat(saved).isNotNull();
