@@ -140,6 +140,9 @@ public class OrderController {
 
     @PutMapping("/{id}/status")
     public ResponseEntity<?> updateOrderStatus(@PathVariable @Positive int id, @RequestBody Map<String, String> statusMap) {
+        if (statusMap == null) {
+            throw new IllegalArgumentException("Request body is required");
+        }
         String status = statusMap.get("status");
         if (status == null || status.trim().isEmpty()) {
             throw new IllegalArgumentException("Status cannot be empty");

@@ -38,8 +38,12 @@ public class OrderItemController {
         if (orderItem == null) {
             throw new IllegalArgumentException("Order item details cannot be empty");
         }
-        
-        menuItemService.getMenuItemById(orderItem.getMenuItem().getItemId()); 
+
+        if (orderItem.getMenuItem() == null || orderItem.getMenuItem().getItemId() <= 0) {
+            throw new IllegalArgumentException("Valid item_id is required");
+        }
+
+        menuItemService.getMenuItemById(orderItem.getMenuItem().getItemId());
         
         if (orderItem.getQuantity() <= 0) {
             throw new IllegalArgumentException("Quantity must be greater than 0");

@@ -41,7 +41,11 @@ public class CouponController {
         if (coupon.getExpiryDate() == null) {
             throw new IllegalArgumentException("Expiry date is required");
         }
-        
+
+        if (coupon.getExpiryDate().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Expiry date cannot be in the past");
+        }
+
         try {
             couponService.getByCouponCode(coupon.getCouponCode());
             throw new IllegalArgumentException("Coupon code already exists: " + coupon.getCouponCode());

@@ -12,6 +12,7 @@ import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 
 import com.food.foodservice.entity.OrdersCoupons;
+import com.food.foodservice.exception.ResourceNotFoundException;
 
 import com.food.foodservice.service.OrdersCouponsService;
 
@@ -37,12 +38,12 @@ public class OrdersCouponsController {
         if (obj == null) {
             throw new IllegalArgumentException("OrdersCoupons details cannot be empty");
         }
-        
-        if (obj.getOrder() != null && obj.getOrder().getOrderId() > 0) {
-            
+
+        if (obj.getOrder() == null || obj.getOrder().getOrderId() <= 0) {
+            throw new IllegalArgumentException("Valid order_id is required");
         }
-        if (obj.getCoupon() != null && obj.getCoupon().getCouponId() > 0) {
-            
+        if (obj.getCoupon() == null || obj.getCoupon().getCouponId() <= 0) {
+            throw new IllegalArgumentException("Valid coupon_id is required");
         }
         return service.save(obj);
     }
@@ -50,6 +51,9 @@ public class OrdersCouponsController {
     @GetMapping("/{orderId}/{couponId}")
     public ResponseEntity<OrdersCoupons> getByCompositeKey(@PathVariable @Positive int orderId, @PathVariable @Positive int couponId) {
         OrdersCoupons oc = service.getById(orderId, couponId);
+        if (oc == null) {
+            throw new ResourceNotFoundException("OrdersCoupons", "orderId,couponId", orderId + "," + couponId);
+        }
         return ResponseEntity.ok(oc);
     }
 
@@ -59,8 +63,10 @@ public class OrdersCouponsController {
         @PathVariable @Positive int couponId,
         @RequestBody Map<String, Integer> updateMap) {
 
-       
-        service.getById(orderId, couponId);
+        OrdersCoupons existing = service.getById(orderId, couponId);
+        if (existing == null) {
+            throw new ResourceNotFoundException("OrdersCoupons", "orderId,couponId", orderId + "," + couponId);
+        }
 
         if (updateMap == null || updateMap.isEmpty()) {
             throw new IllegalArgumentException("Nothing to update");
