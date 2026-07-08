@@ -37,6 +37,17 @@ public class OrdersCouponsService {
     }
 
     public OrdersCoupons save(OrdersCoupons obj) {
+        if (obj == null) {
+            throw new IllegalArgumentException("OrdersCoupons details cannot be empty");
+        }
+        if (obj.getOrder() == null || obj.getOrder().getOrderId() <= 0) {
+            throw new IllegalArgumentException("Valid order is required");
+        }
+        if (obj.getCoupon() == null || obj.getCoupon().getCouponId() <= 0) {
+            throw new IllegalArgumentException("Valid coupon is required");
+        }
+        orderService.getOrderById(obj.getOrder().getOrderId());
+        couponService.getById(obj.getCoupon().getCouponId());
         OrdersCouponsId id = new OrdersCouponsId();
         id.setOrderId(obj.getOrder().getOrderId());
         id.setCouponId(obj.getCoupon().getCouponId());
@@ -51,18 +62,15 @@ public class OrdersCouponsService {
         return repo.findById(id).orElse(null);
     }
 
+    @Transactional
     public OrdersCoupons update(int oldOrderId, int oldCouponId, int newOrderId, int newCouponId) {
         OrdersCoupons existing = getById(oldOrderId, oldCouponId);
         if (existing == null) {
             return null;
         }
 
-        
         var newOrder = orderService.getOrderById(newOrderId);
         var newCoupon = couponService.getById(newCouponId);
-        if (newOrder == null || newCoupon == null) {
-            return null;
-        }
 
         OrdersCouponsId newId = new OrdersCouponsId();
         newId.setOrderId(newOrderId);
@@ -73,15 +81,12 @@ public class OrdersCouponsService {
         replacement.setOrder(newOrder);
         replacement.setCoupon(newCoupon);
 
-        
-        return replace(oldOrderId, oldCouponId, replacement);
-    }
+        if (oldOrderId == newOrderId && oldCouponId == newCouponId) {
+            return repo.save(replacement);
+        }
 
-    @Transactional
-    protected OrdersCoupons replace(int oldOrderId, int oldCouponId, OrdersCoupons replacement) {
-        
         OrdersCoupons saved = repo.save(replacement);
-        
+
         OrdersCouponsId oldId = new OrdersCouponsId();
         oldId.setOrderId(oldOrderId);
         oldId.setCouponId(oldCouponId);

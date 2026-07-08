@@ -40,6 +40,9 @@ public class RatingService {
     }
 
     public Rating save(Rating rating) {
+        if (repo.findByOrderId(rating.getOrderId()).isPresent()) {
+            throw new IllegalArgumentException("A rating already exists for order id: " + rating.getOrderId());
+        }
         return repo.save(rating);
     }
 

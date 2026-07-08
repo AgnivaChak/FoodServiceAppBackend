@@ -41,11 +41,9 @@ public class CouponService {
     }
     
     public boolean isCouponValid(String couponCode) {
-        Coupon coupon = getByCouponCode(couponCode);
-        if (coupon == null) {
-            return false;
-        }
-        return coupon.getExpiryDate().isAfter(LocalDate.now());
+        return repo.findByCouponCode(couponCode)
+                .map(c -> c.getExpiryDate().isAfter(LocalDate.now()))
+                .orElse(false);
     }
 
     public Coupon save(Coupon coupon) {
